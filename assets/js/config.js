@@ -31,6 +31,7 @@ window.ORAFDEV = {
     "israf-guard": { live: "https://omarshawqi7722.github.io/isrraaff/", source: "", tech: [] },
     "ozo-store":  { live: "https://ozostore.odoo.com/", source: "", tech: [] },
     "ats-matching": { live: "", source: "", tech: [] },
+    "bazario": { live: "https://bazario-store-sandy.vercel.app/", source: "", tech: ["Django"] },
   },
 
   /*

@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   const doc = document.documentElement;
   const cfg = window.ORAFDEV || { contact: {}, projects: {} };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6,6 +6,10 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = document.body.dataset.root || '';
+  // The start-up work is split into a few tasks (see the awaits below), so no single one keeps the page busy for long.
+  // A load listener added after the page has loaded would never run, so onLoad runs it at once in that case.
+  const onLoad = fn => (document.readyState === 'complete' ? setTimeout(fn, 0) : window.addEventListener('load', fn, { once: true }));
+  const nextTask = () => new Promise(r => setTimeout(r, 0));
 
   /* ---------- Running border lights ----------
      The light that runs around .live-btn and .btn-glow is a still conic gradient on a square that
@@ -37,10 +41,9 @@
       b.classList.add('has-pulse');
       pulses.push({ b, dot, anim: null });
     });
-    const start = p => {
-      const w = p.b.offsetWidth, h = p.b.offsetHeight;
+    const start = (p, m) => {
+      const { w, h, radius } = m || { w: p.b.offsetWidth, h: p.b.offsetHeight, radius: getComputedStyle(p.b).borderTopLeftRadius };
       if (!w || !h) return;
-      const radius = getComputedStyle(p.b).borderTopLeftRadius;
       p.dot.style.borderRadius = radius;
       p.dot.parentElement.style.setProperty('--pr', radius);
       const grown = `scale(${(1 + 32 / w).toFixed(4)}, ${(1 + 32 / h).toFixed(4)})`;
@@ -54,9 +57,10 @@
       p.anim.currentTime = t || 0;
       syncPulse(p);
     };
-    pulses.forEach(start);
-    window.addEventListener('resize', () => pulses.forEach(start));
-    document.fonts && document.fonts.ready.then(() => pulses.forEach(start));
+    const startAll = () => { const ms = pulses.map(p => ({ w: p.b.offsetWidth, h: p.b.offsetHeight, radius: getComputedStyle(p.b).borderTopLeftRadius })); pulses.forEach((p, i) => start(p, ms[i])); };
+    startAll();
+    window.addEventListener('resize', startAll);
+    document.fonts && document.fonts.ready.then(startAll);
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(entries => entries.forEach(e => {
         const p = pulses.find(x => x.b === e.target);
@@ -173,7 +177,7 @@
   // first spread started without its shape. Fetch and decode them once the page has settled, or as soon as a
   // pointer or the keyboard reaches the button; a press that comes sooner waits for them (500 ms at most).
   let inkReady = null;
-  const loadInk = () => inkReady || (inkReady = Promise.all(['ink-mask.png', 'ink-glow.png'].map(n => {
+  const loadInk = () => inkReady || (inkReady = Promise.all(['ink-mask.webp', 'ink-glow.webp'].map(n => {
     const im = new Image(); im.crossOrigin = 'anonymous'; // masks are fetched in CORS mode: same mode, same copy
     im.src = `${root}assets/img/${n}`;
     const warm = document.createElement('i'); // and a 1px element keeps the stylesheet's own copy loaded
@@ -183,7 +187,7 @@
   })));
   if (themeBtn && !reduced && document.startViewTransition) {
     const calm = window.requestIdleCallback ? cb => requestIdleCallback(cb, { timeout: 4000 }) : cb => setTimeout(cb, 1500);
-    window.addEventListener('load', () => calm(loadInk));
+    onLoad(() => calm(loadInk));
     ['pointerenter', 'pointerdown', 'focus'].forEach(n => themeBtn.addEventListener(n, loadInk, { once: true, passive: true }));
   }
   let inking = false;
@@ -282,6 +286,8 @@
     });
     window.matchMedia('(min-width: 1025px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
   }
+
+  await nextTask();
 
   /* ---------- Scroll reveal ---------- */
   const reveals = $$('.reveal');
@@ -445,6 +451,8 @@
     touchFx();
   }
 
+  await nextTask();
+
   /* ---------- Experience counters ---------- */
   $$('[data-count]').forEach(el => {
     const end = Number(el.dataset.count);
@@ -575,8 +583,14 @@
     const belts = $$('[data-belt]', voices);
     makeRow(belts[0], full, false);
     if (most && belts[1]) makeRow(belts[1], brief, true); else if (belts[1]) belts[1].hidden = true;
-    const build = () => rows.forEach(r => r.build());
-    build();
+    // The rows sit far down the page: build them when they come within reach of the screen, not during the first load
+    let built = false;
+    const build = () => { built = true; rows.forEach(r => r.build()); };
+    const rebuild = () => { if (built) build(); };
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver(es => { if (!built && es.some(e => e.isIntersecting)) { near.disconnect(); build(); } }, { rootMargin: '150% 0px' });
+      belts.forEach(b => near.observe(b));
+    } else build();
     if (touch) window.addEventListener('scroll', () => {
       scrolling = true; clearTimeout(restTimer);
       restTimer = setTimeout(() => { scrolling = false; rows.forEach(r => r.go()); }, 160);
@@ -589,15 +603,17 @@
     hold.addEventListener('click', () => { held = !held; syncHold(); rows.forEach(r => r.settle()); });
     hold.hidden = reduced;
     syncHold();
-    document.addEventListener('orafdev:lang', build);
-    document.fonts?.ready.then(build);
+    document.addEventListener('orafdev:lang', rebuild);
+    document.fonts?.ready.then(rebuild);
     let lastW = window.innerWidth, sizeTimer = 0;
     window.addEventListener('resize', () => { // phones fire resize when the address bar moves: width changes only
       if (window.innerWidth === lastW) return;
       lastW = window.innerWidth;
-      clearTimeout(sizeTimer); sizeTimer = setTimeout(build, 180);
+      clearTimeout(sizeTimer); sizeTimer = setTimeout(rebuild, 180);
     });
   }
+
+  await nextTask();
 
   /* ---------- Scroll-linked: work deck, system, timeline, CTA ---------- */
   const panels = $$('.panel');
@@ -618,7 +634,7 @@
   // a card in before its image arrived (a blank card). Once the page has loaded and the phone is idle, fetch
   // and decode them all (about 600 KB) so every card is ready before it slides in.
   const idle = window.requestIdleCallback ? cb => requestIdleCallback(cb, { timeout: 3000 }) : cb => setTimeout(cb, 1500);
-  window.addEventListener('load', () => idle(() => {
+  onLoad(() => idle(() => {
     $$('.deck img').forEach(img => {
       if (img.loading === 'lazy') img.loading = 'eager';
       if (img.decode) img.decode().catch(() => {});
@@ -666,9 +682,8 @@
     panels.forEach((p, i) => { p.style.transform = ''; dims[i].style.opacity = ''; p.classList.remove('is-covered'); });
   };
   const measureCards = () => { panels.forEach(p => p.style.setProperty('--card-h', `${p.offsetHeight}px`)); measureRecede(); };
-  measureCards();
-  if ('ResizeObserver' in window) { const ro = new ResizeObserver(measureCards); panels.forEach(p => ro.observe(p)); }
-  window.addEventListener('load', measureCards);
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(measureCards); panels.forEach(p => ro.observe(p)); } else measureCards();
+  onLoad(measureCards);
   const system = $('[data-system]');
   const systemFill = $('.system-fill');
   const stages = $$('[data-stage]');
@@ -728,6 +743,8 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCards);
   new MutationObserver(onScroll).observe(doc, { attributes: true, attributeFilter: ['data-theme'] }); // the dim strength differs per theme
   onScroll();
+
+  await nextTask();
 
   /* ---------- Technology stack ---------- */
   const plates = $$('.plate');
@@ -881,7 +898,7 @@
       });
     };
     scanAnimations();
-    window.addEventListener('load', () => setTimeout(scanAnimations, 800));
+    onLoad(() => setTimeout(scanAnimations, 800));
   }
 
   /* ---------- Initial language + theme state ---------- */

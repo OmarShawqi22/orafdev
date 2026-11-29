@@ -14,6 +14,17 @@
 */
 (function () {
   const doc = document.documentElement;
+  if (!window.WebGLRenderingContext) return; // the CSS silk images remain as the background
+  // Claim the background now (hides the silk images, as before), but build the WebGL scene only once the page
+  // has loaded and the main thread is free, in small steps, so the first paint and first taps never wait for it.
+  doc.classList.add('has-silk3d');
+  const giveUp = () => doc.classList.remove('has-silk3d');
+  const nextTask = () => new Promise(r => setTimeout(r, 0));
+  const whenIdle = (ms) => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: ms }) : setTimeout(r, 300)));
+  const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => window.addEventListener('load', r, { once: true }));
+  loaded.then(() => whenIdle(2500)).then(init).catch(giveUp);
+
+  async function init() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = () => window.innerWidth < 760;
 
@@ -21,9 +32,9 @@
   cv.className = 'silk3d';
   cv.setAttribute('aria-hidden', 'true');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, stencil: false, powerPreference: 'default' });
-  if (!gl) return; // the CSS silk images remain as the background
+  if (!gl) { giveUp(); return; }
   document.body.prepend(cv);
-  doc.classList.add('has-silk3d');
+  await nextTask();
 
   // ---------- geometry: u = along the ribbon (0..1 over the page), s = across it (0..1) ----------
   const SEG = 520;                       // samples along the page
@@ -101,19 +112,17 @@ void main(){
   gl_FragColor = vec4(c * a, a);
 }`;
 
-  function compile(type, src) {
-    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  }
   let prog;
   try {
-    prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
-  } catch (e) { cv.remove(); doc.classList.remove('has-silk3d'); return; }
+    // compile off the main thread where the browser can (KHR_parallel_shader_compile), checking back each frame
+    const par = gl.getExtension('KHR_parallel_shader_compile');
+    const vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, VS); gl.compileShader(vs);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, FS); gl.compileShader(fs);
+    prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (par) for (let i = 0; i < 300 && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR); i++) await new Promise(r => requestAnimationFrame(r));
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(vs) || gl.getShaderInfoLog(fs) || 'link');
+  } catch (e) { cv.remove(); giveUp(); return; }
+  await nextTask();
   gl.useProgram(prog);
   const loc = gl.getAttribLocation(prog, 'a');
   const mk = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return { b, n: data.length / 2 }; };
@@ -208,9 +217,9 @@ void main(){
   if (active) requestAnimationFrame(t => { draw(t); cv.classList.add('is-on'); });
   window.addEventListener('scroll', () => { dirty = true; kick(); }, { passive: true });
   window.addEventListener('resize', () => { resize(); dirty = true; kick(); }, { passive: true });
-  window.addEventListener('load', () => { pageH = document.documentElement.scrollHeight; dirty = true; kick(); });
   document.addEventListener('visibilitychange', () => { lastT = 0; dirty = true; kick(); });
   new MutationObserver(() => { dirty = true; kick(); }).observe(doc, { attributes: true, attributeFilter: ['data-theme'] });
   if ('ResizeObserver' in window) new ResizeObserver(() => { pageH = document.documentElement.scrollHeight; }).observe(document.body);
   kick();
+  }
 })();

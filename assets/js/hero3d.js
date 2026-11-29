@@ -18,6 +18,10 @@ async function init() {
   renderer.setPixelRatio(Math.min(dpr, 2));
   renderer.setClearColor(0x000000, 0);
 
+  // Build in small steps (one task per panel texture), so the page stays responsive while the hero scene is prepared
+  const nextTask = () => new Promise(r => setTimeout(r, 0));
+  await nextTask();
+
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
   camera.position.set(0, 0, 15);
@@ -166,7 +170,9 @@ async function init() {
   ];
   const visibleSpec = isSmall() ? spec.filter(s => ['browser', 'dashboard', 'phone', 'code'].includes(s.key)) : spec;
 
-  const panels = visibleSpec.map((s, i) => {
+  const panels = [];
+  for (const [i, s] of visibleSpec.entries()) {
+    await nextTask();
     const tex = panelTexture(s.w, s.h, designs[s.key], { radius: s.radius || 0.14, edge: s.edge });
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.h), mat);
@@ -176,8 +182,8 @@ async function init() {
     const depthOpacity = THREE.MathUtils.clamp(0.9 + s.pos[2] * 0.08, 0.7, 1); // farther panels recede
     mesh.userData = { base: new THREE.Vector3(...s.pos), baseRot: new THREE.Euler(...s.rot), phase: i * 1.37, target: depthOpacity, delay: 0.15 + i * 0.12 };
     eco.add(mesh);
-    return mesh;
-  });
+    panels.push(mesh);
+  }
 
   // glow sprite texture
   const glowTex = (() => {
@@ -348,6 +354,13 @@ async function init() {
 
   const start = () => { if (!running && !reduced) { running = true; clock.getDelta(); raf = requestAnimationFrame(frame); } };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
+
+  // upload each texture and compile the shaders ahead of the first frame, each in its own task
+  for (const p of panels) { await nextTask(); renderer.initTexture(p.material.map); }
+  await nextTask(); renderer.initTexture(glowTex);
+  await nextTask();
+  try { await renderer.compileAsync(scene, camera); } catch (e) {}
+  await nextTask();
 
   resize();
   window.addEventListener('resize', resize);

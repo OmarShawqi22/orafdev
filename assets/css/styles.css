@@ -1134,16 +1134,16 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 /* ==========================================================================
    v2.1: WhatsApp-styled contact buttons, "+ more work" card
    ========================================================================== */
-:root { --wa: #25D366; --wa-dark: #1DA851; }
-.wa-float { background: var(--wa); border-color: transparent; color: #fff; box-shadow: 0 14px 34px -10px rgba(37, 211, 102, .65); }
-.wa-float svg { fill: #fff; }
+:root { --wa: #25D366; --wa-dark: #1DA851; --wa-ink: #062A14; } /* text and icons on the WhatsApp green: white there fails contrast (2:1), this reads at 8.5:1 */
+.wa-float { background: var(--wa); border-color: transparent; color: var(--wa-ink); box-shadow: 0 14px 34px -10px rgba(37, 211, 102, .65); }
+.wa-float svg { fill: var(--wa-ink); }
 .wa-float:hover { background: var(--wa-dark); border-color: transparent; transform: translateY(-2px); }
 .wa-float.is-visible::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--wa); animation: wa-ring 2.4s var(--ease-out) infinite; pointer-events: none; }
 @keyframes wa-ring { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.35); } }
-.btn-wa { background: var(--wa); border-color: transparent; color: #fff; }
-.btn-wa:hover { background: var(--wa-dark); border-color: transparent; color: #fff; }
+.btn-wa { background: var(--wa); border-color: transparent; color: var(--wa-ink); }
+.btn-wa:hover { background: var(--wa-dark); border-color: transparent; color: var(--wa-ink); }
 .m-cta-wa.is-wa { background: var(--wa); border-color: transparent; }
-.m-cta-wa.is-wa svg { fill: #fff; }
+.m-cta-wa.is-wa svg { fill: var(--wa-ink); }
 
 .more-work {
   margin-top: 28px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(20px, 3vw, 44px);
@@ -1189,19 +1189,19 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 html.ink-switch::view-transition-old(root),
 html.ink-switch::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 html.ink-switch::view-transition-new(root) {
-  -webkit-mask: url("../img/ink-mask.png") no-repeat; mask: url("../img/ink-mask.png") no-repeat;
+  -webkit-mask: url("../img/ink-mask.webp") no-repeat; mask: url("../img/ink-mask.webp") no-repeat;
   animation: ink-spread 2.6s cubic-bezier(.5, 0, .5, 1) both;
 }
 .ink-glow {
   position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; view-transition-name: ink-glow;
   background: radial-gradient(120% 120% at var(--ink-x) var(--ink-y), #19D3FF, #2F7BFF 45%, #6B4BFF 80%);
-  -webkit-mask: url("../img/ink-glow.png") no-repeat; mask: url("../img/ink-glow.png") no-repeat;
+  -webkit-mask: url("../img/ink-glow.webp") no-repeat; mask: url("../img/ink-glow.webp") no-repeat;
   -webkit-mask-size: 0 0; mask-size: 0 0; -webkit-mask-position: var(--ink-x) var(--ink-y); mask-position: var(--ink-x) var(--ink-y);
   opacity: 0;
 }
 .ink-warm { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; pointer-events: none; opacity: .01; }
-.ink-warm.is-mask { -webkit-mask: url("../img/ink-mask.png") no-repeat; mask: url("../img/ink-mask.png") no-repeat; }
-.ink-warm.is-glow { -webkit-mask: url("../img/ink-glow.png") no-repeat; mask: url("../img/ink-glow.png") no-repeat; }
+.ink-warm.is-mask { -webkit-mask: url("../img/ink-mask.webp") no-repeat; mask: url("../img/ink-mask.webp") no-repeat; }
+.ink-warm.is-glow { -webkit-mask: url("../img/ink-glow.webp") no-repeat; mask: url("../img/ink-glow.webp") no-repeat; }
 .ink-glow.is-on { animation: ink-spread 2.6s cubic-bezier(.5, 0, .5, 1) both, ink-glow-fade 2.6s linear both; }
 html.ink-switch::view-transition-group(ink-glow) { animation: none; }
 html.ink-switch::view-transition-old(ink-glow), html.ink-switch::view-transition-new(ink-glow) { animation: none; }
@@ -1548,4 +1548,22 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
   .panel { overflow: visible; }
   .panel-media { border-radius: calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px) 0 0; }
   .panel-dim { border-radius: calc(var(--r-xl) - 1px); } /* inside the 1px border, as the clip kept it */
+}
+
+/* ============ Rendering cost: sections below the projects are laid out and painted only as they come near the screen.
+   Same look; the browser skips their work on the first load. Heights are measured placeholders; "auto" keeps the real one once seen. */
+#services, #process, #testimonials, .talk, #contact, .footer { content-visibility: auto; }
+#services { contain-intrinsic-size: auto 1702px; }
+#process { contain-intrinsic-size: auto 936px; }
+#testimonials { contain-intrinsic-size: auto 942px; }
+.talk { contain-intrinsic-size: auto 636px; }
+#contact { contain-intrinsic-size: auto 842px; }
+.footer { contain-intrinsic-size: auto 749px; }
+@media (max-width: 760px) {
+  #services { contain-intrinsic-size: auto 2576px; }
+  #process { contain-intrinsic-size: auto 1278px; }
+  #testimonials { contain-intrinsic-size: auto 971px; }
+  .talk { contain-intrinsic-size: auto 604px; }
+  #contact { contain-intrinsic-size: auto 1420px; }
+  .footer { contain-intrinsic-size: auto 1150px; }
 }
