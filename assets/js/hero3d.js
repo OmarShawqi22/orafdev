@@ -7,6 +7,14 @@ if (canvas && hero) {
   init().catch(() => canvas.remove());
 }
 
+function softwareGL(gl) {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  } catch (e) { return false; }
+}
+
 async function init() {
   // Let the first paint reach the screen before the WebGL context is created: creating it can hold the GPU for a moment
   await new Promise(r => {
@@ -22,6 +30,9 @@ async function init() {
   const dpr = window.devicePixelRatio || 1;
   // Render at up to 2x: sharp on phones without the fill cost of 3x.
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !lowPower || dpr < 2, powerPreference: 'high-performance' });
+  // No graphics card (WebGL drawn by the CPU, e.g. SwiftShader): every frame would cost the page hundreds of ms,
+  // so keep the still hero background instead of the 3D scene.
+  if (softwareGL(renderer.getContext())) { renderer.dispose(); canvas.remove(); return; }
   renderer.setPixelRatio(Math.min(dpr, 2));
   renderer.setClearColor(0x000000, 0);
 

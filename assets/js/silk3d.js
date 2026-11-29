@@ -35,6 +35,11 @@
   cv.setAttribute('aria-hidden', 'true');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, stencil: false, powerPreference: 'default' });
   if (!gl) { giveUp(); return; }
+  // No graphics card (WebGL drawn by the CPU): keep the pre-rendered silk images instead
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) { doc.classList.add('silk-cpu'); giveUp(); return; }
+  } catch (e) {}
   document.body.prepend(cv);
   await nextTask();
 

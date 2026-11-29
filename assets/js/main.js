@@ -115,7 +115,7 @@
     const url = urls[li.dataset.channel];
     const a = $('a', li);
     if (url) { a.href = url; if (li.dataset.channel === 'email') a.removeAttribute('target'); }
-    else { li.setAttribute('data-missing', ''); a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
+    else li.remove();
   });
   $$('[data-wa-link]').forEach(a => {
     if (urls.whatsapp) { a.href = urls.whatsapp; a.target = '_blank'; a.rel = 'noopener'; }
