@@ -22,7 +22,9 @@
   const nextTask = () => new Promise(r => setTimeout(r, 0));
   const whenIdle = (ms) => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: ms }) : setTimeout(r, 300)));
   const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => window.addEventListener('load', r, { once: true }));
-  loaded.then(() => whenIdle(2500)).then(init).catch(giveUp);
+  // Home page (the silk waits below the project deck): build after load, at idle. Other pages show it from the top: build now.
+  const homeGate = !!document.querySelector('#work .deck');
+  (homeGate ? loaded.then(() => whenIdle(2500)) : Promise.resolve()).then(init).catch(giveUp);
 
   async function init() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

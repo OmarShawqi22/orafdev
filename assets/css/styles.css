@@ -1550,20 +1550,3 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
   .panel-dim { border-radius: calc(var(--r-xl) - 1px); } /* inside the 1px border, as the clip kept it */
 }
 
-/* ============ Rendering cost: sections below the projects are laid out and painted only as they come near the screen.
-   Same look; the browser skips their work on the first load. Heights are measured placeholders; "auto" keeps the real one once seen. */
-#services, #process, #testimonials, .talk, #contact, .footer { content-visibility: auto; }
-#services { contain-intrinsic-size: auto 1702px; }
-#process { contain-intrinsic-size: auto 936px; }
-#testimonials { contain-intrinsic-size: auto 942px; }
-.talk { contain-intrinsic-size: auto 636px; }
-#contact { contain-intrinsic-size: auto 842px; }
-.footer { contain-intrinsic-size: auto 749px; }
-@media (max-width: 760px) {
-  #services { contain-intrinsic-size: auto 2576px; }
-  #process { contain-intrinsic-size: auto 1278px; }
-  #testimonials { contain-intrinsic-size: auto 971px; }
-  .talk { contain-intrinsic-size: auto 604px; }
-  #contact { contain-intrinsic-size: auto 1420px; }
-  .footer { contain-intrinsic-size: auto 1150px; }
-}

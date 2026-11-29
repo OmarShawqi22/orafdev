@@ -8,6 +8,13 @@ if (canvas && hero) {
 }
 
 async function init() {
+  // Let the first paint reach the screen before the WebGL context is created: creating it can hold the GPU for a moment
+  await new Promise(r => {
+    const go = () => setTimeout(r, 50);
+    if (performance.getEntriesByName('first-contentful-paint').length) return go();
+    try { new PerformanceObserver((l, o) => { if (l.getEntriesByName('first-contentful-paint').length) { o.disconnect(); go(); } }).observe({ type: 'paint', buffered: true }); } catch (e) { go(); }
+    setTimeout(r, 2500); // never wait longer than this
+  });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isSmall = () => window.innerWidth < 760;
   const lowPower = isSmall() || (navigator.hardwareConcurrency || 8) <= 4;
