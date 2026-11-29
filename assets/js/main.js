@@ -634,12 +634,19 @@
   // a card in before its image arrived (a blank card). Once the page has loaded and the phone is idle, fetch
   // and decode them all (about 600 KB) so every card is ready before it slides in.
   const idle = window.requestIdleCallback ? cb => requestIdleCallback(cb, { timeout: 3000 }) : cb => setTimeout(cb, 1500);
-  onLoad(() => idle(() => {
-    $$('.deck img').forEach(img => {
+  // ...but only once the visitor starts moving (or 4 s after load), so these ~500 KB never compete with the first screen
+  const deckEvents = ['scroll', 'pointerdown', 'touchstart', 'keydown'];
+  let deckWarm = false;
+  const warmDeck = () => {
+    if (deckWarm) return;
+    deckWarm = true;
+    idle(() => $$('.deck img').forEach(img => {
       if (img.loading === 'lazy') img.loading = 'eager';
       if (img.decode) img.decode().catch(() => {});
-    });
-  }));
+    }));
+  };
+  deckEvents.forEach(e => window.addEventListener(e, warmDeck, { once: true, passive: true }));
+  onLoad(() => setTimeout(warmDeck, 4000));
   // Phones/tablets: the recede (and the touch tilt) run as scroll-driven CSS animations (styles.css "driven by the
   // browser's own scroll"), in step with the scroll in every browser, Instagram's included. Here we only measure,
   // when the layout changes, the scroll positions where each card's recede and each image's tilt start and end.
