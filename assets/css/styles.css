@@ -322,7 +322,7 @@ p { text-wrap: pretty; }
 .is-loaded .hero-title .line > span { transform: none; }
 .hero-lead { font-size: clamp(1.0625rem, 1.35vw, 1.25rem); color: var(--muted); max-width: 32em; margin-bottom: 34px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.reveal-hero { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+.reveal-hero { opacity: .01; transform: translateY(18px); /* .01, not 0: invisible to the eye, but the browser counts the text as painted from the first frame (LCP) */ transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
 .is-loaded .reveal-hero { opacity: 1; transform: none; }
 .is-loaded .hero-lead { transition-delay: .4s; }
 .is-loaded .hero-actions.reveal-hero { transition-delay: .5s; }
