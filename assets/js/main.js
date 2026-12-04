@@ -689,8 +689,7 @@
     panels.forEach((p, i) => { p.style.transform = ''; dims[i].style.opacity = ''; p.classList.remove('is-covered'); });
   };
   const measureCards = () => { panels.forEach(p => p.style.setProperty('--card-h', `${p.offsetHeight}px`)); measureRecede(); };
-  if ('ResizeObserver' in window) { const ro = new ResizeObserver(measureCards); panels.forEach(p => ro.observe(p)); } else measureCards();
-  onLoad(measureCards);
+  if ('ResizeObserver' in window) { const ro = new ResizeObserver(measureCards); panels.forEach(p => ro.observe(p)); } else { measureCards(); onLoad(measureCards); }
   const system = $('[data-system]');
   const systemFill = $('.system-fill');
   const stages = $$('[data-stage]');

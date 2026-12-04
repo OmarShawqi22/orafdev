@@ -22,9 +22,17 @@
   const nextTask = () => new Promise(r => setTimeout(r, 0));
   const whenIdle = (ms) => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: ms }) : setTimeout(r, 300)));
   const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => window.addEventListener('load', r, { once: true }));
-  // Home page (the silk waits below the project deck): build after load, at idle. Other pages show it from the top: build now.
+  // Home page: the silk is only drawn below the project deck, thousands of pixels down, so it is built once the visitor
+  // starts scrolling (it is ready long before they reach it), or at once when the page opens already scrolled down.
+  // Creating a WebGL context is one long task (~0.3 s on some machines), so this keeps it out of the page load.
+  // Other pages show it from the top: build now, as before.
   const homeGate = !!document.querySelector('#work .deck');
-  (homeGate ? loaded.then(() => whenIdle(2500)) : Promise.resolve()).then(init).catch(giveUp);
+  const firstMove = new Promise(r => {
+    if (window.scrollY > 0) return r();
+    const go = () => { ['scroll', 'keydown'].forEach(e => window.removeEventListener(e, go)); r(); };
+    ['scroll', 'keydown'].forEach(e => window.addEventListener(e, go, { passive: true }));
+  });
+  (homeGate ? loaded.then(() => firstMove).then(() => whenIdle(1000)) : Promise.resolve()).then(init).catch(giveUp);
 
   async function init() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,7 +228,10 @@ void main(){
     }).observe(gate);
   }
 
+  // size the canvas in its own task, right after a frame, when the page layout is already up to date
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   resize();
+  await nextTask();
   if (active) requestAnimationFrame(t => { draw(t); cv.classList.add('is-on'); });
   window.addEventListener('scroll', () => { dirty = true; kick(); }, { passive: true });
   window.addEventListener('resize', () => { resize(); dirty = true; kick(); }, { passive: true });
