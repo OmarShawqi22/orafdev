@@ -270,6 +270,7 @@
       toggle.setAttribute('aria-expanded', String(open));
       I18N.setAttr(toggle, 'aria-label', open ? 'Close menu' : 'Open menu');
       document.body.style.overflow = open ? 'hidden' : '';
+      $$('main, .footer, .m-cta, .wa-float').forEach(el => { el.inert = open; });
       if (open) {
         menu.hidden = false;
         requestAnimationFrame(() => menu.classList.add('is-open'));
@@ -286,6 +287,8 @@
     });
     window.matchMedia('(min-width: 1025px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
   }
+
+  if (doc.lang === 'ar') I18N.apply('ar'); // Arabic text first, so the page is not held for the whole start-up
 
   await nextTask();
 
@@ -806,6 +809,8 @@
       const bad = required.filter(n => !validate(n));
       if (bad.length) { form.elements[bad[0]].focus(); status.textContent = t('Some details are missing. Check the highlighted fields.'); status.classList.remove('is-ok'); return; }
       const d = Object.fromEntries(new FormData(form));
+      if (d.company_site) { form.reset(); status.textContent = t('WhatsApp opened with your request written out. Press send there to deliver it.'); return; } // honeypot: only bots fill it
+      delete d.company_site;
       const lines = [
         'New project request',
         `Name: ${d.name}`,
@@ -818,6 +823,16 @@
         '', d.details,
       ].filter(v => v !== null).join('\n');
       const btn = $('button[type="submit"]', form);
+      // The WhatsApp link carries only the project itself: no name, email or phone in a web address (it ends up in history and logs)
+      const waLines = [
+        'New project request',
+        `Project type: ${d.type}`,
+        `Budget: ${d.budget || 'Not sure yet'}`,
+        d.timeline ? `Timeline: ${d.timeline}` : null,
+        '', d.details,
+      ].filter(v => v !== null).join('\n');
+      if (btn.disabled) return;
+      btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 4000); // one window per click
 
       if (cfg.formEndpoint) {
         btn.setAttribute('aria-disabled', 'true'); status.textContent = t('Sending your request…');
@@ -829,8 +844,18 @@
           status.textContent = t('The request did not send. Check your connection and try again, or message us on WhatsApp.');
         } finally { btn.removeAttribute('aria-disabled'); }
       } else if (urls.whatsapp) {
-        window.open(`https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(lines)}`, '_blank', 'noopener');
-        status.textContent = t('WhatsApp opened with your request written out. Press send there to deliver it.'); status.classList.add('is-ok');
+        const waUrl = `https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(waLines)}`;
+        const w = window.open(waUrl, '_blank'); // no 'noopener' here: with it the browser always returns null, so a blocked window could not be told apart
+        if (w) {
+          try { w.opener = null; } catch (err) {}
+          status.textContent = t('WhatsApp opened with your request written out. Press send there to deliver it.'); status.classList.add('is-ok');
+        } else {
+          status.classList.remove('is-ok');
+          status.textContent = t('Your browser blocked the WhatsApp window.') + ' ';
+          const a = document.createElement('a');
+          a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('Open WhatsApp');
+          status.append(a, ` ${t('or message us on')} +${c.whatsapp.replace(/\D/g, '')}`);
+        }
       } else if (urls.email) {
         location.href = `mailto:${c.email}?subject=${encodeURIComponent('Project request: ' + d.type)}&body=${encodeURIComponent(lines)}`;
         status.textContent = t('Your email app opened with the request written out. Press send there to deliver it.'); status.classList.add('is-ok');

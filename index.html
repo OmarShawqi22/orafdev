@@ -78,27 +78,22 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Desktop: the 3 font files the page uses, fetched at once so they are ready by the first paint (no re-layout after it). Phones skip this: on slow mobile data it delayed the first paint. -->
-  <link rel="preload" as="font" type="font/woff2" crossorigin media="(min-width: 900px)" href="https://fonts.gstatic.com/s/funneldisplay/v3/B50WF7FGv37QNVWgE0ga--4Pbb6dDYs.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin media="(min-width: 900px)" href="https://fonts.gstatic.com/s/funnelsans/v3/OpNIno8Dg9bX6Bsp3Wq69Tpyfhg.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin media="(min-width: 900px)" href="https://fonts.gstatic.com/s/ibmplexsansarabic/v15/Qw3NZRtWPQCuHme67tEYUIx3Kh0PHR9N6YPi-OCRXMR5Kw.woff2">
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261129d">
-  <script src="assets/js/prefs.js?v=20261124a"></script>
+  <!-- Fonts are hosted on this site (assets/fonts). Desktop: the 3 font files the page uses, fetched at once so they are ready by the first paint (no re-layout after it). Phones skip this: on slow mobile data it delayed the first paint. -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin media="(min-width: 900px)" href="assets/fonts/funnel-display-400-800-latin.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin media="(min-width: 900px)" href="assets/fonts/funnel-sans-400-700-latin.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin media="(min-width: 900px)" href="assets/fonts/ibm-plex-sans-arabic-600-arabic.woff2">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261206a">
+  <script src="assets/js/prefs.js?v=20261206a"></script>
 
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
+    { "imports": { "three": "./assets/vendor/three.module.min.js" } }
   </script>
   <script src="assets/js/config.js?v=10" defer></script>
-  <script src="assets/js/i18n.js?v=20261129a" defer></script>
-  <script src="assets/js/main.js?v=20261204a" defer></script>
-  <script src="assets/js/silk3d.js?v=20261204a" defer></script>
+  <script src="assets/js/i18n.js?v=20261206a" defer></script>
+  <script src="assets/js/main.js?v=20261206a" defer></script>
+  <script src="assets/js/silk3d.js?v=20261206a" defer></script>
   <!-- The hero 3D scene (and three.js) loads after the page itself, so the first screen never waits for it -->
-  <script>addEventListener('load', function () { var s = document.createElement('script'); s.type = 'module'; s.src = 'assets/js/hero3d.js?v=20261129d'; document.head.appendChild(s); });</script>
+  <script>addEventListener('load', function () { var s = document.createElement('script'); s.type = 'module'; s.src = 'assets/js/hero3d.js?v=20261206a'; document.head.appendChild(s); });</script>
   <!-- Microsoft Clarity (visitor analytics): starts on the first scroll, tap or key press, or 8 s after load, so it never slows the first paint -->
   <script>
     (function () {
@@ -237,7 +232,7 @@
               <p class="panel-tech" data-tech></p>
               <div class="panel-actions">
                 <a class="live-btn" data-live="car-rental" href="https://car-web-sandy.vercel.app" target="_blank" rel="noopener"><span class="live-label">Visit live site</span><span class="live-arrow" aria-hidden="true">→</span></a>
-                <a class="link-btn" href="work/car-rental.html">Case study</a>
+                <a class="link-btn" href="/work/car-rental.html">Case study</a>
               </div>
             </div>
             <div class="panel-media" data-tilt-media>
@@ -282,7 +277,7 @@
               <p class="panel-desc">A focus app that locks the whole phone during a session and keeps only the apps you choose. Even apps installed mid-session stay blocked.</p>
               <p class="panel-tech" data-tech></p>
               <div class="panel-actions">
-                <a class="link-btn" href="work/deep-focus.html">Case study</a>
+                <a class="link-btn" href="/work/deep-focus.html">Case study</a>
               </div>
             </div>
             <div class="panel-media" data-tilt-media>
@@ -306,7 +301,7 @@
               <p class="panel-tech" data-tech></p>
               <div class="panel-actions">
                 <a class="live-btn" data-live="attoor" href="https://alttor.com/" target="_blank" rel="noopener"><span class="live-label">Visit live site</span><span class="live-arrow" aria-hidden="true">→</span></a>
-                <a class="link-btn" href="work/attoor.html">Case study</a>
+                <a class="link-btn" href="/work/attoor.html">Case study</a>
               </div>
             </div>
             <div class="panel-media" data-tilt-media>
@@ -334,7 +329,7 @@
               <p class="panel-tech" data-tech></p>
               <div class="panel-actions">
                 <a class="live-btn" data-live="israf-guard" href="https://omarshawqi7722.github.io/isrraaff/" target="_blank" rel="noopener"><span class="live-label">Visit live site</span><span class="live-arrow" aria-hidden="true">→</span></a>
-                <a class="link-btn" href="work/israf-guard.html">Case study</a>
+                <a class="link-btn" href="/work/israf-guard.html">Case study</a>
               </div>
             </div>
             <div class="panel-media" data-tilt-media>
@@ -357,7 +352,7 @@
               <p class="panel-tech" data-tech></p>
               <div class="panel-actions">
                 <a class="live-btn" data-live="ozo-store" href="https://ozostore.odoo.com/" target="_blank" rel="noopener"><span class="live-label">Visit live site</span><span class="live-arrow" aria-hidden="true">→</span></a>
-                <a class="link-btn" href="work/ozo-store.html">Case study</a>
+                <a class="link-btn" href="/work/ozo-store.html">Case study</a>
               </div>
             </div>
             <div class="panel-media" data-tilt-media>
@@ -570,17 +565,17 @@
         <form class="form reveal" novalidate data-form>
           <div class="field">
             <label for="f-name">Name</label>
-            <input id="f-name" name="name" autocomplete="name" required>
+            <input id="f-name" name="name" autocomplete="name" maxlength="100" required>
             <p class="field-error" id="e-name">Enter your name.</p>
           </div>
           <div class="field">
             <label for="f-email">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" required>
+            <input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" required>
             <p class="field-error" id="e-email">Enter an email address like name@business.com.</p>
           </div>
           <div class="field">
             <label for="f-phone">WhatsApp / phone <span class="opt">optional</span></label>
-            <input id="f-phone" name="phone" type="tel" autocomplete="tel">
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30">
           </div>
           <div class="field">
             <label for="f-type">Project type</label>
@@ -607,12 +602,14 @@
           </div>
           <div class="field field-full">
             <label for="f-details">Project details</label>
-            <textarea id="f-details" name="details" rows="5" required placeholder="What does your business do, and what should the website or app help with?"></textarea>
+            <textarea id="f-details" name="details" rows="5" maxlength="2000" required placeholder="What does your business do, and what should the website or app help with?"></textarea>
             <p class="field-error" id="e-details">Tell us a little about the project.</p>
           </div>
+          <div class="hp-field" aria-hidden="true"><label for="f-company-site">Leave this field empty</label><input id="f-company-site" name="company_site" tabindex="-1" autocomplete="off"></div>
           <div class="form-foot field-full">
             <button class="btn btn-primary btn-lg btn-glow" type="submit" data-magnetic>Send project request</button>
             <p class="form-status" role="status" aria-live="polite"></p>
+            <p class="form-note">We use these details only to reply to your request. <a href="/privacy.html">Privacy notice</a></p>
           </div>
         </form>
       </div>
@@ -647,7 +644,7 @@
           </ul>
         </div>
       </div>
-      <div class="footer-bottom"><p>© <span data-year></span> ORAFDEV — All Rights Reserved.</p></div>
+      <div class="footer-bottom"><p>© <span data-year></span> ORAFDEV — All Rights Reserved. <span aria-hidden="true">·</span> <a href="/privacy.html">Privacy</a></p></div>
     </div>
   </footer>
 
