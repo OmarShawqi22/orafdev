@@ -46,8 +46,8 @@ window.ORAFDEV = {
     },
     {
       score: "10/10",
-      ar: { name: "عدي", who: "موقع شخصي (بورتفوليو)", quote: "أشكركم على جهودكم واهتمامكم. أعطي تجربتي مع فريق ORAFDEV تقييم 10/10، كان التعامل احترافيًا والنتيجة رائعة. البورتفوليو سيساعدني بالتأكيد في إبراز مهاراتي ومشاريعي بشكل أفضل.", lines: ["كان التعامل احترافيًا والنتيجة رائعة", "أعطي تجربتي مع فريق ORAFDEV تقييم 10/10"] },
-      en: { name: "Odai", who: "Portfolio website", quote: "Thank you for your effort and care. I rate my experience with the ORAFDEV team 10/10. They were professional to deal with, and the result was wonderful. The portfolio will definitely help me show my skills and projects better.", lines: ["They were professional to deal with, and the result was wonderful", "I rate my experience with the ORAFDEV team 10/10"] },
+      ar: { name: "عدي", who: "متجر OZO Store", quote: "أشكركم على جهودكم واهتمامكم. أعطي تجربتي مع فريق ORAFDEV تقييم 10/10، كان التعامل احترافيًا والنتيجة رائعة. البورتفوليو سيساعدني بالتأكيد في إبراز مهاراتي ومشاريعي بشكل أفضل.", lines: ["كان التعامل احترافيًا والنتيجة رائعة", "أعطي تجربتي مع فريق ORAFDEV تقييم 10/10"] },
+      en: { name: "Odai", who: "OZO Store", quote: "Thank you for your effort and care. I rate my experience with the ORAFDEV team 10/10. They were professional to deal with, and the result was wonderful. The portfolio will definitely help me show my skills and projects better.", lines: ["They were professional to deal with, and the result was wonderful", "I rate my experience with the ORAFDEV team 10/10"] },
     },
     {
       ar: { name: "سلمان أحمد", who: "موقع شخصي (بورتفوليو)", quote: "والله شغلكم فخم جدًا، ما شاء الله عليكم، والنتيجة طلعت أجمل مما توقعت. يعطيكم ألف عافية، ومشكورين على إبداعكم واحترافيتكم، ومنها للأعلى يا رب.", lines: ["النتيجة طلعت أجمل مما توقعت", "والله شغلكم فخم جدًا"] },
