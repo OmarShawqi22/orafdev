@@ -57,5 +57,10 @@ window.ORAFDEV = {
       ar: { name: "راشد", who: "متجر Bazario", quote: "ما قصّرتوا أبد، شغل يبيض الوجه واحترافية في كل التفاصيل. سعيد جدًا بتعاملي معكم، ويعطيكم ألف عافية على هالإبداع. تستاهلون كل خير!", lines: ["شغل يبيض الوجه واحترافية في كل التفاصيل", "سعيد جدًا بتعاملي معكم"] },
       en: { name: "Rashid", who: "Bazario store", quote: "You held nothing back. This is work to be proud of, professional in every detail. I'm really happy I worked with you, and thank you for this creativity. You deserve the best!", lines: ["This is work to be proud of, professional in every detail", "I'm really happy I worked with you"] },
     },
+    {
+      score: "9.2/10",
+      ar: { name: "ياسين", who: "نظام تأجير السيارات CarHub", quote: "عجبني السرعة وإنكم تسوّون الذي في النفس مهما يكن، وأكيد الأسعار تنافسية جدًا مقابل جودة عمل ممتازة. ما فيش أي شكوى من الزبائن، وكل ما أطلب تحسين ما تقصّرون، بفضل خدمة الـ maintenance الذي تدوم قريب الشهر لأي طلب أو خلل في الموقع. فشكرًا ألف شكر أخي عمر، وأصبحتم الوجهة الأولى لي، وأرشّحكم دائمًا لكل من أعرف.", lines: ["عجبني السرعة وإنكم تسوّون الذي في النفس مهما يكن", "أصبحتم الوجهة الأولى لي"] },
+      en: { name: "Yasin", who: "CarHub car rental system", quote: "I liked the speed, and that you build exactly what I have in mind, whatever it is. The prices are very competitive for excellent quality work. Not a single complaint from customers, and whenever I ask for an improvement you deliver, thanks to the maintenance service that covers any request or issue on the site for close to a month. Thank you so much, brother Omar. You have become my first choice, and I always recommend you to everyone I know.", lines: ["I liked the speed, and that you build exactly what I have in mind", "You have become my first choice"] },
+    },
   ],
 };
