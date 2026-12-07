@@ -1559,7 +1559,7 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
 /* ============ Contact form: privacy line, honeypot, blocked-window fallback ============ */
 .form-note { flex-basis: 100%; font-size: .8125rem; color: var(--muted); margin: 0; }
 .form-note a, .form-status a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
-.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* hidden without an offset: a -9999px offset made Arabic (right-to-left) pages wider than the screen */
 .footer-bottom a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 /* Privacy notice page */
 .legal { max-width: 46em; display: grid; gap: 14px; color: var(--muted); font-size: 1.0625rem; }
