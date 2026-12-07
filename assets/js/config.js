@@ -54,8 +54,8 @@ window.ORAFDEV = {
       en: { name: "Salman Ahmed", who: "Portfolio website", quote: "Your work is truly premium, mashallah, and the result came out even more beautiful than I expected. Thank you for your creativity and professionalism. Onward and upward, God willing.", lines: ["The result came out even more beautiful than I expected", "Your work is truly premium"] },
     },
     {
-      ar: { name: "راشد", who: "موقع شخصي (بورتفوليو)", quote: "ما قصّرتوا أبد، شغل يبيض الوجه واحترافية في كل التفاصيل. سعيد جدًا بتعاملي معكم، ويعطيكم ألف عافية على هالإبداع. تستاهلون كل خير!", lines: ["شغل يبيض الوجه واحترافية في كل التفاصيل", "سعيد جدًا بتعاملي معكم"] },
-      en: { name: "Rashid", who: "Portfolio website", quote: "You held nothing back. This is work to be proud of, professional in every detail. I'm really happy I worked with you, and thank you for this creativity. You deserve the best!", lines: ["This is work to be proud of, professional in every detail", "I'm really happy I worked with you"] },
+      ar: { name: "راشد", who: "متجر Bazario", quote: "ما قصّرتوا أبد، شغل يبيض الوجه واحترافية في كل التفاصيل. سعيد جدًا بتعاملي معكم، ويعطيكم ألف عافية على هالإبداع. تستاهلون كل خير!", lines: ["شغل يبيض الوجه واحترافية في كل التفاصيل", "سعيد جدًا بتعاملي معكم"] },
+      en: { name: "Rashid", who: "Bazario store", quote: "You held nothing back. This is work to be proud of, professional in every detail. I'm really happy I worked with you, and thank you for this creativity. You deserve the best!", lines: ["This is work to be proud of, professional in every detail", "I'm really happy I worked with you"] },
     },
   ],
 };

@@ -726,6 +726,9 @@ p { text-wrap: pretty; }
 .voice-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
 .voice-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--line-3); transition: width .35s var(--ease-out), background .35s; }
 .voice-dots button[aria-current="true"]::before { width: 22px; background: linear-gradient(90deg, var(--ion), var(--azure), var(--iris)); }
+.voice-dots.is-auto button[aria-current="true"]::before { background: linear-gradient(90deg, var(--ion), var(--azure), var(--iris)) 0 0 / 0% 100% no-repeat, var(--line-3); animation: voice-dot-fill 4.6s linear forwards; }
+@keyframes voice-dot-fill { to { background-size: 100% 100%, auto; } }
+:root[dir="rtl"] .voice-dots.is-auto button[aria-current="true"]::before { background-position: 100% 0, 0 0; } /* fills from the right in Arabic */
 @media (max-width: 600px) {
   .voice { padding: 18px 18px 20px; gap: 12px; }
   .voice blockquote { font-size: .9375rem; line-height: 1.6; }

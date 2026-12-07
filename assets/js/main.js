@@ -508,7 +508,7 @@
     const tracks = belts.map(b => $('[data-belt-track]', b));
     const dots = $('[data-voice-dots]', voices);
     const hold = $('[data-hold]', voices);
-    let built = false, auto = 0, touched = false, inView = false, current = 0;
+    let built = false, auto = 0, resumeT = 0, touched = false, inView = false, current = 0;
 
     const fillRow = (i, html) => {
       const track = tracks[i];
@@ -533,11 +533,16 @@
       const dx = doc.dir === 'rtl' ? (r.right - b.right + pad) : (r.left - b.left - pad);
       belts[0].scrollBy({ left: dx, behavior: smooth && !reduced ? 'smooth' : 'auto' });
     };
-    const stopAuto = () => { clearInterval(auto); auto = 0; };
+    const stopAuto = () => { clearInterval(auto); auto = 0; dots.classList.toggle('is-auto', false); };
     const startAuto = () => {
       stopAuto();
       if (reduced || touched || wide.matches || !inView) return;
-      auto = setInterval(() => goTo(current + 1), 6000);
+      auto = setInterval(() => goTo(current + 1), 5000); // a new review every 5 s; the active dot fills up as the timer runs
+      dots.classList.toggle('is-auto', true);
+    };
+    const pauseAuto = () => { // the visitor took over: wait, then carry on by itself
+      touched = true; stopAuto(); clearTimeout(resumeT);
+      resumeT = setTimeout(() => { touched = false; startAuto(); }, 9000);
     };
     let cardObs = null;
     const build = () => {
@@ -557,7 +562,7 @@
         belts[1].hidden = true; hold.hidden = true;
         dots.innerHTML = quotes.map((q, k) => `<button type="button" aria-label="${esc(I18N.t('Show review'))} ${k + 1}"></button>`).join('');
         dots.hidden = quotes.length < 2;
-        $$('button', dots).forEach((b, k) => b.addEventListener('click', () => { touched = true; stopAuto(); goTo(k); }));
+        $$('button', dots).forEach((b, k) => b.addEventListener('click', () => { pauseAuto(); goTo(k); }));
         const cards = $$('.voice', tracks[0]);
         cardObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setDot(cards.indexOf(e.target)); }), { root: belts[0], threshold: 0.6 });
         cards.forEach(c => cardObs.observe(c));
@@ -575,7 +580,7 @@
       if (inView && !built) build();
       inView ? startAuto() : stopAuto();
     }).observe(voices);
-    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => belts[0].addEventListener(t, () => { touched = true; stopAuto(); }, { passive: true }));
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => belts[0].addEventListener(t, pauseAuto, { passive: true }));
     const syncHold = () => {
       const held = voices.classList.contains('is-held');
       hold.setAttribute('aria-pressed', String(held));
