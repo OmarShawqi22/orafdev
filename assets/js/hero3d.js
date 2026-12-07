@@ -47,7 +47,7 @@ async function init() {
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]); } catch (e) {}
 
   const C = { cyan: '#00BBFF', blue: '#2F5BFB', violet: '#6627FA', white: '#FFFFFF', text: '#C9D1EE', muted: '#8E9AC6', hull: 'rgba(8,17,48,0.78)', line: 'rgba(140,170,255,0.22)' };
-  const FONT = '"Archivo", system-ui, sans-serif';
+  const FONT = '"Funnel Sans", system-ui, sans-serif'; // the site's own text font (Archivo was never loaded)
   const MONO = 'ui-monospace, "Cascadia Code", Consolas, monospace';
   // texture pixels per world unit: enough for the panel text to stay crisp at the device's pixel density
   const PX = Math.round(Math.min(360, Math.max(lowPower ? 200 : 260, 110 * Math.min(dpr, 3))));
@@ -383,7 +383,6 @@ async function init() {
   resize();
   window.addEventListener('resize', resize);
   document.addEventListener('orafdev:lang', resize);
-  document.body.classList.add('has-webgl');
   document.querySelector('.hero-fallback')?.style.setProperty('opacity', '0.55');
 
   if (reduced) { renderOnce(); return; }
