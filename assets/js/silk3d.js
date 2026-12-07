@@ -210,18 +210,24 @@ void main(){
     if (!reduced) raf = requestAnimationFrame(loop);
   }
   const kick = () => { if (!raf && active) raf = requestAnimationFrame(loop); };
+  // The silk starts only once the "+ More" card under the projects has left the top of the screen, and stops as soon
+  // as it comes back: nothing starts drawing while that card is in view (that is where phones stuttered).
+  const after = (work && work.querySelector('.more-work')) || gate;
   if (gate && !active) {
     new IntersectionObserver(([e]) => {
-      const on = e.isIntersecting || e.boundingClientRect.bottom < 0; // in view, or already scrolled past
+      const on = after === gate ? (e.isIntersecting || e.boundingClientRect.bottom < 0) : (!e.isIntersecting && e.boundingClientRect.bottom <= 0);
       if (on === active) return;
       active = on;
       cv.classList.toggle('is-on', on);
       if (on) { lastT = 0; dirty = true; kick(); }
-    }).observe(gate);
+    }).observe(after);
   }
 
   resize();
   if (active) requestAnimationFrame(t => { draw(t); cv.classList.add('is-on'); });
+  // Warm the GPU while nobody is scrolling: one frame drawn at idle on the still invisible canvas, so the first
+  // visible frame later costs no buffer upload or shader set-up.
+  else whenIdle(3000).then(() => { if (!active) draw(performance.now()); });
   window.addEventListener('scroll', () => { dirty = true; kick(); }, { passive: true });
   window.addEventListener('resize', () => { resize(); dirty = true; kick(); }, { passive: true });
   document.addEventListener('visibilitychange', () => { lastT = 0; dirty = true; kick(); });
