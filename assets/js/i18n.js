@@ -393,6 +393,7 @@
     "Illustrated avatars.": "الصور رسومات توضيحية.",
     "Pause the reviews": "إيقاف الآراء مؤقتاً",
     "Play the reviews": "تشغيل الآراء",
+    'Show review': 'اعرض الرأي',
     "Previous testimonial": "الرأي السابق",
     "Next testimonial": "الرأي التالي",
     "Client testimonials": "آراء العملاء",

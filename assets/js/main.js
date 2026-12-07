@@ -475,10 +475,12 @@
     cio.observe(el);
   });
 
-  /* ---------- Client reviews: two rows of cards moving in opposite directions (real entries from config only) ----------
-     Row 1 = the full reviews, row 2 = short lines taken word for word from the same reviews (config "lines").
-     Each row is one WAAPI translate on its track, so the compositor moves it: no masks or per-frame layout, which is
-     what broke the project deck in Instagram's in-app browser. The faces are drawings, never photos of other people. */
+  /* ---------- Client reviews (real entries from config only; the faces are drawings, never photos of people) ----------
+     Desktop: two calm rows that drift in opposite directions (full reviews, then short lines taken word for word from
+     the same reviews). One CSS animation per row moves the whole track on the compositor; it pauses on hover, on
+     keyboard focus, with the pause button, and whenever the section is off screen.
+     Phones: one row of compact cards you swipe, with dots. It moves on by itself every few seconds only until the
+     visitor touches it, and never under reduced motion. */
   const voices = $('#testimonials');
   const quotes = (cfg.testimonials || []).filter(q => q && q.en && q.ar && q.en.quote && q.ar.quote);
   if (voices && quotes.length) {
@@ -489,125 +491,102 @@
       ['#6627FA', '#2F5BFB', '#C98E63', '#17131F', '#3CCBFF', 'M20 26c1-8 5-13 12-13s11 5 12 13l-3-5c-5 1-13 1-18 0Z'],
       ['#2F5BFB', '#00BBFF', '#E0A97E', '#3A2415', '#F1F2FA', 'M20 29c-2-11 4-16 12-16 9 0 14 6 12 16-1-6-4-9-8-9-5 0-12-1-16 9Z'],
     ];
+    let uid = 0;
     const face = i => {
-      const [a, b, skin, hair, shirt, top] = LOOK[i % LOOK.length], id = `vf${i}`;
+      const [a, b, skin, hair, shirt, top] = LOOK[i % LOOK.length], id = `vf${uid++}`;
       return `<svg class="voice-face" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="64" height="64" fill="url(#${id})"/><path d="M8 66c0-13 10-20 24-20s24 7 24 20Z" fill="${shirt}"/><path d="M26 40h12v8c0 4-12 4-12 0Z" fill="${skin}"/><ellipse cx="32" cy="31" rx="11.5" ry="13.5" fill="${skin}"/><path d="${top}" fill="${hair}"/><circle cx="27.6" cy="31" r="1.5" fill="#1B1B2A"/><circle cx="36.4" cy="31" r="1.5" fill="#1B1B2A"/><path d="M27.5 37c2.6 2.6 6.4 2.6 9 0" fill="none" stroke="#1B1B2A" stroke-width="1.6" stroke-linecap="round"/></svg>`;
     };
-    const mark = '<svg class="voice-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 8H7a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h3v4l4-4v-9a3 3 0 0 0-1-3Zm15 0h-6a3 3 0 0 0-3 3v6a3 3 0 0 0 3 3h3v4l4-4v-9a3 3 0 0 0-1-3Z"/></svg>';
-    const full = l => quotes.map((q, i) => `<figure class="voice">${mark}<blockquote>${esc(q[l].quote)}</blockquote><figcaption>${face(i)}<span class="voice-who"><b>${esc(q[l].name)}</b><span>${esc(q[l].who)}</span></span>${q.score ? `<span class="voice-score" dir="ltr">${esc(q.score)}</span>` : ''}</figcaption></figure>`).join('');
+    const card = (q, i, l) => `<figure class="voice"><figcaption>${face(i)}<span class="voice-who"><b>${esc(q[l].name)}</b><span>${esc(q[l].who || '')}</span></span>${q.score ? `<span class="voice-score">${esc(q.score)}</span>` : ''}</figcaption><blockquote>${esc(q[l].quote)}</blockquote></figure>`;
     const most = Math.max(...quotes.map(q => (q.en.lines || []).length));
-    const brief = l => { // interleaved, so one client's lines never sit side by side
+    const lines = l => { // interleaved, so one client's lines never sit side by side
       let h = '';
       for (let n = 0; n < most; n++) quotes.forEach((q, i) => { const t = (q[l].lines || [])[n]; if (t) h += `<figure class="voice voice--line">${face(i)}<div><blockquote>${esc(t)}</blockquote><figcaption>${esc(q[l].name)}</figcaption></div></figure>`; });
       return h;
     };
-    const touch = window.matchMedia('(hover: none)').matches;
+    const wide = window.matchMedia('(min-width: 900px)');
+    const belts = $$('[data-belt]', voices);
+    const tracks = belts.map(b => $('[data-belt-track]', b));
+    const dots = $('[data-voice-dots]', voices);
     const hold = $('[data-hold]', voices);
-    let held = false, scrolling = false, restTimer = 0;
-    const rows = [];
-    const ARRIVE_MS = 1700 * (1 + 13 / 4);
+    let built = false, auto = 0, touched = false, inView = false, current = 0;
 
-    const makeRow = (belt, html, back) => {
-      const track = $('[data-belt-track]', belt);
-      const r = { anim: null, pace: 0 };
-      let group = 0, seen = false, inView = false, over = false, dragX = null, raf = 0;
-      const speed = () => (window.innerWidth < 720 ? 26 : 36) * (back ? 0.8 : 1); // px per second
-      const want = () => (inView && !held && !over && dragX === null && !document.hidden ? 1 : 0);
-      const flow = () => (doc.dir === 'rtl' ? 1 : -1) * (back ? -1 : 1); // which way the row runs
-      const put = v => { const dur = r.anim.effect.getTiming().duration; r.anim.currentTime = ((v % dur) + dur) % dur; };
-      const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-      r.build = () => {
-        const at = r.anim ? (r.anim.effect.getComputedTiming().progress || 0) : 0;
-        if (r.anim) { r.anim.cancel(); r.anim = null; }
-        track.innerHTML = `<div class="voice-set">${html(I18N.lang === 'ar' ? 'ar' : 'en')}</div>`;
-        const first = track.firstElementChild;
-        group = first.getBoundingClientRect().width;
-        if (reduced || !track.animate || !group) return; // plain rows you can swipe
-        const copies = Math.ceil(belt.clientWidth / group) + 1;
-        for (let i = 1; i < copies; i++) { const c = first.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.appendChild(c); }
-        const side = doc.dir === 'rtl' ? 1 : -1, here = 'translate3d(0,0,0)', away = `translate3d(${side * group}px,0,0)`;
-        const ms = group / speed() * 1000;
-        r.anim = track.animate(back ? [{ transform: away }, { transform: here }] : [{ transform: here }, { transform: away }], { duration: ms, iterations: Infinity });
-        r.anim.currentTime = seen ? at * ms : ((ms * 3 - ARRIVE_MS) % ms + ms) % ms; // the run-in ends at the row's start
-        stop(); r.pace = want();
-        if (!r.pace) r.anim.pause();
-      };
-      // A changing playbackRate leaves the animation pending (it stands still), so while the pace changes we move
-      // currentTime ourselves; at walking pace the compositor takes over again.
-      const glide = (from, to, ms) => {
-        stop();
-        if (!r.anim) return;
-        r.anim.pause();
-        let at = r.anim.currentTime || 0, last = performance.now();
-        const t0 = last;
-        const tick = now => {
-          const k = Math.min(1, Math.max(0, now - t0) / ms);
-          r.pace = from + (to - from) * (1 - Math.pow(1 - k, 3));
-          at += Math.max(0, now - last) * r.pace; last = now;
-          put(at);
-          if (k < 1) raf = requestAnimationFrame(tick); else { raf = 0; if (to) r.anim.play(); }
-        };
-        raf = requestAnimationFrame(tick);
-      };
-      r.settle = () => {
-        if (!r.anim) return;
-        if (!inView || document.hidden) { stop(); r.pace = 0; r.anim.pause(); return; }
-        if (r.pace !== want()) glide(r.pace, want(), 420);
-      };
-      // First sight: the row arrives with momentum and slows to its walking pace.
-      r.go = () => { if (!inView) { r.settle(); return; } if (!seen && want()) { seen = true; glide(14, 1, 1700); } else r.settle(); };
-      new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && touch && scrolling) return; r.go(); }, { threshold: 0.15 }).observe(belt);
-      belt.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { over = true; r.settle(); } });
-      belt.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { over = false; r.settle(); } });
-      belt.addEventListener('pointerdown', e => {
-        if (!r.anim || e.button) return;
-        dragX = e.clientX; seen = true;
-        stop(); r.pace = 0; r.anim.pause();
-        belt.classList.add('is-dragging');
-        try { belt.setPointerCapture(e.pointerId); } catch (_) {}
-      });
-      belt.addEventListener('pointermove', e => {
-        if (dragX === null) return;
-        put((r.anim.currentTime || 0) + (e.clientX - dragX) * flow() / speed() * 1000);
-        dragX = e.clientX;
-      });
-      const drop = e => {
-        if (dragX === null) return;
-        dragX = null;
-        belt.classList.remove('is-dragging');
-        over = e.pointerType === 'mouse' && belt.matches(':hover');
-        r.settle();
-      };
-      belt.addEventListener('pointerup', drop);
-      belt.addEventListener('pointercancel', drop);
-      rows.push(r);
+    const fillRow = (i, html) => {
+      const track = tracks[i];
+      track.innerHTML = `<div class="voice-set">${html}</div>`;
+      const set = track.firstElementChild, w = set.getBoundingClientRect().width;
+      if (!w) return;
+      const copies = Math.ceil(belts[i].clientWidth / w) + 1; // enough copies that the row never shows its end
+      for (let k = 0; k < copies; k++) { const c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('[id]').forEach(el => el.removeAttribute('id')); track.appendChild(c); }
+      track.style.setProperty('--shift', `${(doc.dir === 'rtl' ? 1 : -1) * w}px`);
+      track.style.setProperty('--dur', `${Math.round(w / 30)}s`); // about 30 px per second: slow enough to read
+    };
+    const setDot = n => {
+      current = n;
+      $$('button', dots).forEach((b, k) => b.setAttribute('aria-current', k === n ? 'true' : 'false'));
+    };
+    const goTo = (n, smooth = true) => { // moves the row only, never the page
+      const cards = $$('.voice', tracks[0]);
+      const c = cards[(n + cards.length) % cards.length];
+      if (!c) return;
+      const pad = parseFloat(getComputedStyle(tracks[0]).paddingInlineStart) || 0;
+      const b = belts[0].getBoundingClientRect(), r = c.getBoundingClientRect();
+      const dx = doc.dir === 'rtl' ? (r.right - b.right + pad) : (r.left - b.left - pad);
+      belts[0].scrollBy({ left: dx, behavior: smooth && !reduced ? 'smooth' : 'auto' });
+    };
+    const stopAuto = () => { clearInterval(auto); auto = 0; };
+    const startAuto = () => {
+      stopAuto();
+      if (reduced || touched || wide.matches || !inView) return;
+      auto = setInterval(() => goTo(current + 1), 6000);
+    };
+    let cardObs = null;
+    const build = () => {
+      built = true;
+      const l = I18N.lang === 'ar' ? 'ar' : 'en';
+      cardObs?.disconnect();
+      if (wide.matches && !reduced) {
+        voices.classList.add('is-marquee');
+        fillRow(0, quotes.map((q, i) => card(q, i, l)).join(''));
+        if (most) { belts[1].hidden = false; fillRow(1, lines(l)); } else belts[1].hidden = true;
+        dots.hidden = true; hold.hidden = false;
+        stopAuto();
+      } else {
+        voices.classList.remove('is-marquee');
+        tracks[0].innerHTML = `<div class="voice-set">${quotes.map((q, i) => card(q, i, l)).join('')}</div>`;
+        tracks[0].style.removeProperty('--shift');
+        belts[1].hidden = true; hold.hidden = true;
+        dots.innerHTML = quotes.map((q, k) => `<button type="button" aria-label="${esc(I18N.t('Show review'))} ${k + 1}"></button>`).join('');
+        dots.hidden = quotes.length < 2;
+        $$('button', dots).forEach((b, k) => b.addEventListener('click', () => { touched = true; stopAuto(); goTo(k); }));
+        const cards = $$('.voice', tracks[0]);
+        cardObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setDot(cards.indexOf(e.target)); }), { root: belts[0], threshold: 0.6 });
+        cards.forEach(c => cardObs.observe(c));
+        setDot(0);
+        startAuto();
+      }
     };
     voices.hidden = false;
-    const belts = $$('[data-belt]', voices);
-    makeRow(belts[0], full, false);
-    if (most && belts[1]) makeRow(belts[1], brief, true); else if (belts[1]) belts[1].hidden = true;
-    // The rows sit far down the page: build them when they come within reach of the screen, not during the first load
-    let built = false;
-    const build = () => { built = true; rows.forEach(r => r.build()); };
-    const rebuild = () => { if (built) build(); };
-    if ('IntersectionObserver' in window) {
-      const near = new IntersectionObserver(es => { if (!built && es.some(e => e.isIntersecting)) { near.disconnect(); build(); } }, { rootMargin: '150% 0px' });
-      belts.forEach(b => near.observe(b));
-    } else build();
-    if (touch) window.addEventListener('scroll', () => {
-      scrolling = true; clearTimeout(restTimer);
-      restTimer = setTimeout(() => { scrolling = false; rows.forEach(r => r.go()); }, 160);
-    }, { passive: true });
-    document.addEventListener('visibilitychange', () => rows.forEach(r => r.settle()));
+    // Off screen: the rows stand still, and the phone row does not move on by itself
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !built) { near.disconnect(); build(); } }, { rootMargin: '0px 0px 150% 0px' });
+    near.observe(voices); // built when it comes within reach of the screen, not during the first load
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      voices.classList.toggle('is-off', !inView);
+      if (inView && !built) build();
+      inView ? startAuto() : stopAuto();
+    }).observe(voices);
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(t => belts[0].addEventListener(t, () => { touched = true; stopAuto(); }, { passive: true }));
     const syncHold = () => {
+      const held = voices.classList.contains('is-held');
       hold.setAttribute('aria-pressed', String(held));
       I18N.setAttr(hold, 'aria-label', held ? 'Play the reviews' : 'Pause the reviews');
     };
-    hold.addEventListener('click', () => { held = !held; syncHold(); rows.forEach(r => r.settle()); });
-    hold.hidden = reduced;
+    hold.addEventListener('click', () => { voices.classList.toggle('is-held'); syncHold(); });
     syncHold();
+    const rebuild = () => { if (built) build(); };
     document.addEventListener('orafdev:lang', rebuild);
     document.fonts?.ready.then(rebuild);
+    wide.addEventListener('change', rebuild);
     let lastW = window.innerWidth, sizeTimer = 0;
     window.addEventListener('resize', () => { // phones fire resize when the address bar moves: width changes only
       if (window.innerWidth === lastW) return;

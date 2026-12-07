@@ -678,48 +678,60 @@ p { text-wrap: pretty; }
 .ctrl-btn .i-play, .ctrl-btn[aria-pressed="true"] .i-pause { display: none; }
 .ctrl-btn[aria-pressed="true"] .i-play { display: block; }
 
-/* Full width on purpose. The edges fade into the page with two plain gradients laid on top (a mask would make the
-   browser redraw both rows off screen on every frame). */
-.voice-wall { position: relative; display: grid; gap: 22px; padding-block: 12px 30px; }
-.voice-wall::before, .voice-wall::after { content: ""; position: absolute; z-index: 2; top: 0; bottom: 0; width: clamp(28px, 9vw, 180px); pointer-events: none; }
+/* Client reviews. Desktop: two rows drifting in opposite directions, one CSS animation per row (compositor only).
+   Phones: one row you swipe, compact cards, dots under it. The edges fade into the page with two plain gradients
+   laid on top (a mask would make the browser redraw the rows off screen on every frame). */
+.voices-head { margin-bottom: 8px; }
+.voice-wall { position: relative; display: grid; gap: 16px; padding-block: 10px 18px; }
+.voices.is-marquee .voice-wall::before, .voices.is-marquee .voice-wall::after { content: ""; position: absolute; z-index: 2; top: 0; bottom: 0; width: clamp(28px, 8vw, 160px); pointer-events: none; }
 .voice-wall::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
 .voice-wall::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
-.voice-belt { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; min-width: 0; }
-.voice-belt.is-dragging { cursor: grabbing; }
+.voice-belt { min-width: 0; }
 .voice-track { display: flex; width: max-content; padding-inline-start: max(var(--gutter), calc((100vw - var(--wrap)) / 2)); }
 .voice-set { display: flex; flex: none; align-items: stretch; }
+.voices.is-marquee .voice-track { animation: voice-drift var(--dur, 60s) linear infinite; }
+.voices.is-marquee .voice-belt--lines .voice-track { animation-direction: reverse; }
+.voices.is-held .voice-track, .voices.is-off .voice-track, .voice-belt:hover .voice-track, .voice-belt:focus-within .voice-track { animation-play-state: paused; }
+@keyframes voice-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--shift, -50%), 0, 0); } }
+
 .voice {
-  flex: none; width: min(82vw, 408px); margin-inline-end: 22px; display: flex; flex-direction: column; gap: 18px; padding: 28px; position: relative;
-  border-radius: var(--r-xl); border: 1px solid var(--line-2); box-shadow: var(--shadow-1);
-  background: radial-gradient(90% 70% at 100% 0%, rgba(var(--ion-rgb), .1), transparent 60%), linear-gradient(180deg, var(--surface), var(--bg-2));
-  transition: border-color .3s, transform .45s var(--ease-out);
+  flex: none; width: 340px; margin-inline-end: 16px; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 24px;
+  border-radius: var(--r-l); border: 1px solid var(--line-2);
+  background: radial-gradient(120% 80% at 100% 0%, rgba(var(--ion-rgb), .08), transparent 60%), linear-gradient(180deg, var(--surface), var(--bg-2));
+  transition: border-color .3s;
 }
-@media (hover: hover) { .voice:hover { border-color: rgba(var(--azure-rgb), .6); transform: translateY(-6px); } }
-.voice-mark { width: 36px; height: 36px; fill: var(--azure); }
-:root[data-theme="dark"] .voice-mark { fill: var(--ion); }
-.voice blockquote { margin: 0; flex: 1; font-family: var(--font-display); font-size: 1.125rem; line-height: 1.5; color: var(--fg); }
-:root[lang="ar"] .voice blockquote { font-family: "IBM Plex Sans Arabic", var(--font); line-height: 1.8; }
-.voice figcaption { display: flex; align-items: center; gap: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
-.voice-face { width: 56px; height: 56px; flex: none; border-radius: 50%; overflow: hidden; }
-.voice-who { display: grid; line-height: 1.4; min-width: 0; }
-.voice-who b { color: var(--fg); font-weight: 600; font-size: 1.0625rem; }
-.voice-who span { font-size: .9375rem; color: var(--muted); }
-.voice-score { margin-inline-start: auto; font-family: var(--font-display); font-weight: 700; font-size: 1.375rem; color: var(--accent-text); }
-.voice--line { width: auto; max-width: min(86vw, 460px); flex-direction: row; align-items: center; gap: 16px; padding: 16px 24px 16px 18px; border-radius: 22px; }
-:root[dir="rtl"] .voice--line { padding: 16px 18px 16px 24px; }
-.voice--line .voice-face { width: 48px; height: 48px; }
-.voice--line blockquote { font-size: 1.0625rem; line-height: 1.45; }
-.voice--line figcaption { display: block; padding: 2px 0 0; border: 0; color: var(--muted); font-size: .9375rem; }
-.voice-note { color: var(--muted); font-size: .9375rem; }
+@media (hover: hover) { .voice:hover { border-color: rgba(var(--azure-rgb), .55); } }
+.voice figcaption { display: flex; align-items: center; gap: 12px; }
+.voice-face { width: 40px; height: 40px; flex: none; border-radius: 50%; overflow: hidden; }
+.voice-who { display: grid; line-height: 1.35; min-width: 0; }
+.voice-who b { color: var(--fg); font-weight: 600; font-size: .9375rem; }
+.voice-who span { font-size: .8125rem; color: var(--muted); }
+.voice-score { margin-inline-start: auto; font-family: var(--font-display); font-weight: 700; font-size: .875rem; padding: 3px 10px; border-radius: 99px; color: var(--accent-text); background: rgba(var(--ion-rgb), .1); }
+.voice blockquote { margin: 0; font-size: .96875rem; line-height: 1.65; color: var(--fg); }
+:root[lang="ar"] .voice blockquote { font-family: "IBM Plex Sans Arabic", var(--font); line-height: 1.85; }
+.voice--line { width: auto; max-width: 440px; flex-direction: row; align-items: center; gap: 12px; padding: 12px 20px 12px 12px; border-radius: 999px; }
+:root[dir="rtl"] .voice--line { padding: 12px 12px 12px 20px; }
+.voice--line .voice-face { width: 32px; height: 32px; }
+.voice--line blockquote { font-size: .9375rem; line-height: 1.4; }
+.voice--line figcaption { display: block; padding: 0; color: var(--muted); font-size: .8125rem; }
+.voice-note { color: var(--muted); font-size: .8125rem; margin-top: 6px; }
 :root[lang="ar"] .voice-en { display: none; }
+
+/* Phones and tablets: a row you swipe, one card at a time */
+.voices:not(.is-marquee) .voice-belt { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: max(var(--gutter), calc((100vw - var(--wrap)) / 2)); }
+.voices:not(.is-marquee) .voice-belt::-webkit-scrollbar { display: none; }
+.voices:not(.is-marquee) .voice-track { padding-inline-end: var(--gutter); }
+.voices:not(.is-marquee) .voice { scroll-snap-align: start; width: min(84vw, 360px); }
+.voice-dots { display: flex; justify-content: center; gap: 8px; padding-top: 6px; }
+.voice-dots button { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.voice-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--line-3); transition: width .35s var(--ease-out), background .35s; }
+.voice-dots button[aria-current="true"]::before { width: 22px; background: linear-gradient(90deg, var(--ion), var(--azure), var(--iris)); }
 @media (max-width: 600px) {
-  .voice-wall { gap: 16px; }
-  .voice { padding: 24px; width: min(80vw, 340px); margin-inline-end: 16px; }
-  .voice--line { width: auto; padding: 14px 20px 14px 16px; }
+  .voice { padding: 18px 18px 20px; gap: 12px; }
+  .voice blockquote { font-size: .9375rem; line-height: 1.6; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .voice-belt { overflow-x: auto; touch-action: auto; cursor: auto; }
-  .voice { transition: none; }
+  .voice-dots button::before { transition: none; }
 }
 
 /* ==========================================================================
