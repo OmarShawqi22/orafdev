@@ -174,6 +174,32 @@ async function init() {
     },
   };
 
+  /* ---------- real client work ----------
+     The three big panels show live sites we built, drawn into the same textures as the sketches above, so a frame costs
+     exactly what it did. A picture that is late or missing leaves its sketch in place. */
+  const imgBase = `${document.body.dataset.root || ''}assets/img/`;
+  const picture = name => {
+    const im = new Image();
+    im.src = imgBase + name;
+    return Promise.race([im.decode().then(() => im, () => null), new Promise(r => setTimeout(r, 4000, null))]);
+  };
+  const [carhub, alttor, aiu] = await Promise.all(['hero-carhub.webp', 'hero-alttor.webp', 'hero-aiu.webp'].map(picture));
+  const screen = (g, im, x, y, w, h) => { // fills the box from the top, never stretched
+    const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(im, (im.width - sw) / 2, 0, sw, sh, x, y, w, h);
+  };
+  const windowed = (im, bar) => (g, w, h, u) => {
+    const b = u * bar;
+    g.fillStyle = 'rgba(8,17,48,0.92)'; g.fillRect(0, 0, w, b);
+    [0, 1, 2].forEach(i => { g.beginPath(); g.arc(b * 0.62 + i * b * 0.4, b / 2, b * 0.12, 0, Math.PI * 2); g.fillStyle = 'rgba(160,185,255,0.6)'; g.fill(); });
+    rr(g, w * 0.3, b * 0.26, w * 0.4, b * 0.48, b * 0.2, 'rgba(140,170,255,0.16)');
+    screen(g, im, 0, b, w, h - b);
+  };
+  if (carhub) designs.browser = windowed(carhub, 0.3);
+  if (alttor) designs.dashboard = windowed(alttor, 0.2);
+  if (aiu) designs.phone = (g, w, h) => screen(g, aiu, 0, 0, w, h);
+
   /* ---------- build the ecosystem ---------- */
   const eco = new THREE.Group();
   scene.add(eco);
@@ -277,11 +303,11 @@ async function init() {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    if (w >= 1025) layout = { x: (4.6 + Math.max(0, 1440 - w) * 0.002) * Math.min(1.2, camera.aspect / 1.6), y: 0.1, s: 0.8 };
+    if (w >= 1025) layout = { x: (3.9 + Math.max(0, 1440 - w) * 0.002) * Math.min(1.2, camera.aspect / 1.6), y: 0.1, s: 0.8 * Math.min(1, (camera.aspect + 0.4) / 2) };
     else if (w >= 760) layout = { x: 0.2, y: 0, s: 0.95 };
     else layout = { x: 0.15, y: 0, s: Math.min(0.92, 0.78 * camera.aspect) };
     layout.ry = 0;
-    if (document.documentElement.dir === 'rtl') { layout.x = -layout.x; layout.ry = w >= 1025 ? 0.64 : 0; }
+    if (document.documentElement.dir === 'rtl') { layout.x = -layout.x + (w >= 1025 && w < 1400 ? 0.45 : 0); layout.ry = w >= 1025 ? 0.64 : 0; }
     eco.position.set(layout.x, layout.y, 0);
     eco.scale.setScalar(layout.s);
     if (reduced) renderOnce();

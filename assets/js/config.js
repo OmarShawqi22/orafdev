@@ -16,10 +16,11 @@ window.ORAFDEV = {
   },
 
   // Optional: a form service URL (e.g. Formspree) that accepts POSTed JSON.
-  // If empty, the form opens WhatsApp (or email) with the request pre-written.
+  // If empty, the form opens WhatsApp or email with the request pre-written and asks for no contact details.
+  // With a URL here, name and email fields appear in the form and everything is sent to it.
   formEndpoint: "",
 
-  whatsappMessage: "Hi Orafdev, I'm interested in discussing a web development project.",
+  whatsappMessage: "Hi ORAFDEV, I have a project I want to talk about.",
 
   // Live / source links per project. Empty live → the button is hidden. Empty source → no button.
   // tech: only list technologies you have verified, e.g. ["Next.js", "Node.js"]. Empty → line hidden.

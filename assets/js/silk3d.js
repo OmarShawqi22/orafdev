@@ -81,7 +81,7 @@ void main(){
   float W = uView.x;
   // the path rests near one edge, then sweeps through space to the other
   float sw = sin(y / 980.0 + 0.6 + uSeed + uTime * 0.03);
-  float cx = W * 0.39 * th(sw);
+  float cx = W * 0.46 * th(sw);
   float cz = 260.0 * sin(y / 760.0 + uSeed * 1.7 + uTime * 0.05);      // swings towards and away from the camera
   float tw = y / 430.0 + uSeed * 2.3 + uTime * 0.28;                   // twist along the ribbon
   float s = a.y - 0.5;
@@ -99,6 +99,7 @@ void main(){
   const FS = `
 precision mediump float;
 uniform vec2 uRes;
+uniform vec2 uCalm;              // where the calm text column ends and full strength begins (0 = middle, .5 = edge)
 uniform float uKind, uAlpha;   // uKind mirrors uMode (separate name: uniforms shared across stages must match precision)
 uniform vec3 uC1, uC2, uShade, uPearl;
 varying float vFace, vS, vU;
@@ -115,7 +116,7 @@ void main(){
     c = mix(c, uPearl, 0.6 * vFace * vFace);
   }
   float side = abs(gl_FragCoord.x / uRes.x - 0.5);          // calm behind the text column
-  a *= mix(0.18, 1.0, smoothstep(0.14, 0.40, side)) * uAlpha;
+  a *= mix(0.16, 1.0, smoothstep(uCalm.x, uCalm.y, side)) * uAlpha;
   gl_FragColor = vec4(c * a, a);
 }`;
 
@@ -136,7 +137,7 @@ void main(){
   const sheet = mk(buildSheet());
   const threads = mk(buildThreads());
   const U = {};
-  ['uView', 'uScroll', 'uPage', 'uTime', 'uFocal', 'uWidth', 'uMode', 'uKind', 'uSeed', 'uRes', 'uAlpha', 'uC1', 'uC2', 'uShade', 'uPearl'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+  ['uView', 'uScroll', 'uPage', 'uTime', 'uFocal', 'uWidth', 'uMode', 'uKind', 'uSeed', 'uRes', 'uCalm', 'uAlpha', 'uC1', 'uC2', 'uShade', 'uPearl'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
   gl.enable(gl.BLEND);
 
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -163,6 +164,9 @@ void main(){
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(U.uView, w, h);
     gl.uniform2f(U.uRes, cv.width, cv.height);
+    // the text column is up to 1280px wide: the silk keeps its strength in the margins and quietens as it passes under text
+    const text = Math.min(0.5, 640 / w);
+    gl.uniform2f(U.uCalm, Math.max(0.14, text * 0.78), Math.max(0.4, Math.min(0.5, text + 0.056)));
     gl.uniform1f(U.uScroll, window.scrollY);
     gl.uniform1f(U.uPage, pageH);
     gl.uniform1f(U.uTime, reduced ? 0 : (now - t0) / 1000);
@@ -172,7 +176,7 @@ void main(){
     for (const [seed, width, alpha] of [[0, small() ? 180 : 320, 1], [Math.PI, small() ? 110 : 190, 0.7]]) {
       gl.uniform1f(U.uSeed, seed);
       gl.uniform1f(U.uWidth, width);
-      gl.uniform1f(U.uAlpha, pal.alpha * alpha * (small() ? 0.75 : 1)); // phones: text spans the whole width
+      gl.uniform1f(U.uAlpha, pal.alpha * alpha * (small() ? 0.55 : 1)); // phones: text spans the whole width
       for (const [buf, mode, prim] of [[sheet, 0, gl.TRIANGLES], [threads, 1, gl.LINES]]) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buf.b);
         gl.enableVertexAttribArray(loc);

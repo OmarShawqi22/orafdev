@@ -104,7 +104,10 @@
 
   /* ---------- Config: contacts, links, screenshots ---------- */
   const c = cfg.contact || {};
-  const waText = encodeURIComponent(cfg.whatsappMessage || '');
+  const say = en => (window.I18N ? window.I18N.t(en) : en);
+  // A case page names its project (data-wa-about on <main>), so the visitor's first message already says what they saw
+  const about = $('[data-wa-about]')?.dataset.waAbout;
+  const waText = encodeURIComponent(about ? `${say('Hi ORAFDEV, I saw this project on your website and I want something similar:')} ${about}` : say(cfg.whatsappMessage || ''));
   // Social profiles are used as given; WhatsApp and email are turned into links.
   const urls = {
     ...c,
@@ -224,6 +227,13 @@
     langBtn.lang = ar ? 'en' : 'ar';
     I18N.setAttr(langBtn, 'aria-label', ar ? 'Switch to English' : 'Switch to Arabic');
   };
+  // English and Arabic are two real pages with their own addresses: remember the choice and open the other one at the same section
+  const langLink = $('[data-lang-link]');
+  langLink?.addEventListener('click', () => {
+    try { localStorage.setItem('orafdev-lang', langLink.hreflang); } catch (e) {}
+    const here = $$('main > section[id]').filter(sec => sec.getBoundingClientRect().top < window.innerHeight * 0.5).pop();
+    langLink.hash = here && here.id !== 'top' ? here.id : '';
+  });
   langBtn?.addEventListener('click', () => {
     I18N.apply(I18N.lang === 'ar' ? 'en' : 'ar');
     syncLangBtn(); syncTheme();
@@ -363,7 +373,7 @@
         ring.style.transform = `translate(${rx}px, ${ry}px)`;
         ringRaf = settled ? 0 : requestAnimationFrame(loop);
       }
-      ringRaf = requestAnimationFrame(loop);
+      cursor.classList.add('is-hidden'); // nothing to follow until the pointer first moves
     }
 
     // Hero glow follows cursor
@@ -496,7 +506,7 @@
       const [a, b, skin, hair, shirt, top] = LOOK[i % LOOK.length], id = `vf${uid++}`;
       return `<svg class="voice-face" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="64" height="64" fill="url(#${id})"/><path d="M8 66c0-13 10-20 24-20s24 7 24 20Z" fill="${shirt}"/><path d="M26 40h12v8c0 4-12 4-12 0Z" fill="${skin}"/><ellipse cx="32" cy="31" rx="11.5" ry="13.5" fill="${skin}"/><path d="${top}" fill="${hair}"/><circle cx="27.6" cy="31" r="1.5" fill="#1B1B2A"/><circle cx="36.4" cy="31" r="1.5" fill="#1B1B2A"/><path d="M27.5 37c2.6 2.6 6.4 2.6 9 0" fill="none" stroke="#1B1B2A" stroke-width="1.6" stroke-linecap="round"/></svg>`;
     };
-    const card = (q, i, l) => `<figure class="voice"><figcaption>${face(i)}<span class="voice-who"><b>${esc(q[l].name)}</b><span>${esc(q[l].who || '')}</span></span>${q.score ? `<span class="voice-score">${esc(q.score)}</span>` : ''}</figcaption><blockquote>${esc(q[l].quote)}</blockquote></figure>`;
+    const card = (q, i, l) => `<figure class="voice${q[l].quote.length > 300 ? ' voice--wide' : ''}"><figcaption>${face(i)}<span class="voice-who"><b>${esc(q[l].name)}</b><span>${esc(q[l].who || '')}</span></span>${q.score ? `<span class="voice-score">${esc(q.score)}</span>` : ''}</figcaption><blockquote>${esc(q[l].quote)}</blockquote></figure>`;
     const most = Math.max(...quotes.map(q => (q.en.lines || []).length));
     const lines = l => { // interleaved, so one client's lines never sit side by side
       let h = '';
@@ -766,87 +776,96 @@
     }
   }
 
-  /* ---------- Pricing → contact form preselect ---------- */
+  /* ---------- Service card → its type already chosen in the form ---------- */
   $$('[data-plan]').forEach(a => a.addEventListener('click', () => {
-    const sel = $('#f-type'); if (sel) sel.value = a.dataset.plan;
+    const chip = $$('[data-form] input[name="type"]').find(r => r.value === a.dataset.plan);
+    if (chip) { chip.checked = true; chip.dispatchEvent(new Event('change', { bubbles: true })); }
   }));
 
-  /* ---------- Contact form ---------- */
+  /* ---------- Contact form ----------
+     Without a formEndpoint the request is written out in WhatsApp or in the visitor's email app, and they press send.
+     Both of those already say who is writing, so the form does not ask for a name or an address it could not deliver.
+     With a formEndpoint the two contact fields appear, are required, and are sent with the rest. */
   const form = $('[data-form]');
   if (form) {
     const status = $('.form-status', form);
-    const required = ['name', 'email', 'type', 'details'];
-    const validate = name => {
-      const el = form.elements[name];
-      const v = el.value.trim();
-      const ok = name === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : v.length > 0;
-      const field = el.closest('.field');
-      field.classList.toggle('has-error', !ok);
-      el.setAttribute('aria-invalid', String(!ok));
-      if (!ok) el.setAttribute('aria-describedby', `e-${name}`); else el.removeAttribute('aria-describedby');
+    const endpoint = cfg.formEndpoint;
+    const waBtn = $('[data-send="whatsapp"]', form), mailBtn = $('[data-send="email"]', form);
+    if (endpoint) {
+      $$('[data-endpoint-only]', form).forEach(el => { el.hidden = false; });
+      const label = [...waBtn.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim()); if (label) label.nodeValue = t('Send project request');
+      mailBtn.hidden = true;
+      $('[data-form-how]', form).textContent = t('We use these details only to reply to your request.');
+    } else {
+      if (!c.email) mailBtn.hidden = true;
+      if (!c.whatsapp) waBtn.hidden = true;
+    }
+    const required = endpoint ? ['type', 'details', 'name', 'email'] : ['type', 'details'];
+    const inputs = n => $$(`[name="${n}"]`, form);
+    const valueOf = n => (new FormData(form).get(n) || '').trim();
+    const validate = n => {
+      const v = valueOf(n);
+      const ok = n === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : v.length > 0;
+      $(`[data-field="${n}"]`, form).classList.toggle('has-error', !ok);
+      inputs(n).forEach(el => {
+        el.setAttribute('aria-invalid', String(!ok));
+        if (!ok) el.setAttribute('aria-describedby', `e-${n}`); else el.removeAttribute('aria-describedby');
+      });
       return ok;
     };
-    required.forEach(n => form.elements[n].addEventListener('blur', () => { if (form.elements[n].value) validate(n); }));
-    required.forEach(n => form.elements[n].addEventListener('input', () => { if (form.elements[n].closest('.has-error')) validate(n); }));
+    required.forEach(n => {
+      const again = () => { if ($(`[data-field="${n}"]`, form).classList.contains('has-error')) validate(n); };
+      inputs(n).forEach(el => { el.addEventListener('input', again); el.addEventListener('change', again); });
+    });
+    const say = (msg, ok) => { status.textContent = t(msg); status.classList.toggle('is-ok', !!ok); };
+    let busy = false;
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      const by = e.submitter?.dataset.send || 'whatsapp';
       const bad = required.filter(n => !validate(n));
-      if (bad.length) { form.elements[bad[0]].focus(); status.textContent = t('Some details are missing. Check the highlighted fields.'); status.classList.remove('is-ok'); return; }
+      if (bad.length) { inputs(bad[0])[0].focus(); say('Almost there. Check the highlighted part.'); return; }
       const d = Object.fromEntries(new FormData(form));
-      if (d.company_site) { form.reset(); status.textContent = t('WhatsApp opened with your request written out. Press send there to deliver it.'); return; } // honeypot: only bots fill it
+      if (d.company_site) { form.reset(); say('Thank you.'); return; } // honeypot: only bots fill it
       delete d.company_site;
-      const lines = [
-        'New project request',
-        `Name: ${d.name}`,
-        d.business ? `Business: ${d.business}` : null,
-        `Email: ${d.email}`,
-        d.phone ? `WhatsApp / phone: ${d.phone}` : null,
-        `Project type: ${d.type}`,
-        `Budget: ${d.budget || 'Not sure yet'}`,
-        d.timeline ? `Timeline: ${d.timeline}` : null,
-        '', d.details,
-      ].filter(v => v !== null).join('\n');
-      const btn = $('button[type="submit"]', form);
-      // The WhatsApp link carries only the project itself: no name, email or phone in a web address (it ends up in history and logs)
-      const waLines = [
-        'New project request',
-        `Project type: ${d.type}`,
-        `Budget: ${d.budget || 'Not sure yet'}`,
-        d.timeline ? `Timeline: ${d.timeline}` : null,
-        '', d.details,
-      ].filter(v => v !== null).join('\n');
-      if (btn.disabled) return;
-      btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 4000); // one window per click
+      if (busy) return;
+      busy = true; setTimeout(() => { busy = false; }, 1500); // one window per click
 
-      if (cfg.formEndpoint) {
-        btn.setAttribute('aria-disabled', 'true'); status.textContent = t('Sending your request…');
+      if (endpoint) {
+        waBtn.setAttribute('aria-disabled', 'true'); say('Sending your request…');
         try {
-          const res = await fetch(cfg.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
+          const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d) });
           if (!res.ok) throw new Error();
-          form.reset(); status.textContent = t("Project request sent. We'll reply by email or WhatsApp."); status.classList.add('is-ok');
+          form.reset(); say("Project request sent. We'll reply by email or WhatsApp.", true);
         } catch {
-          status.textContent = t('The request did not send. Check your connection and try again, or message us on WhatsApp.');
-        } finally { btn.removeAttribute('aria-disabled'); }
-      } else if (urls.whatsapp) {
-        const waUrl = `https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(waLines)}`;
-        const w = window.open(waUrl, '_blank'); // no 'noopener' here: with it the browser always returns null, so a blocked window could not be told apart
-        if (w) {
-          try { w.opener = null; } catch (err) {}
-          status.textContent = t('WhatsApp opened with your request written out. Press send there to deliver it.'); status.classList.add('is-ok');
-        } else {
-          status.classList.remove('is-ok');
-          status.textContent = t('Your browser blocked the WhatsApp window.') + ' ';
-          const a = document.createElement('a');
-          a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('Open WhatsApp');
-          status.append(a, ` ${t('or message us on')} +${c.whatsapp.replace(/\D/g, '')}`);
-        }
-      } else if (urls.email) {
-        location.href = `mailto:${c.email}?subject=${encodeURIComponent('Project request: ' + d.type)}&body=${encodeURIComponent(lines)}`;
-        status.textContent = t('Your email app opened with the request written out. Press send there to deliver it.'); status.classList.add('is-ok');
+          say('The request did not send. Check your connection and try again, or message us on WhatsApp.');
+        } finally { waBtn.removeAttribute('aria-disabled'); }
+        return;
+      }
+
+      // Only the project itself goes into the link: no name, address or phone number in a web address
+      const text = [
+        t('New project request'),
+        `${t('What I need')}: ${t(d.type)}`,
+        `${t('Budget')}: ${d.budget ? t(d.budget) : t('Not sure yet')}`,
+        '', d.details.trim(),
+      ].join('\n');
+      if (by === 'email') {
+        location.href = `mailto:${c.email}?subject=${encodeURIComponent(`${t('New project request')}: ${t(d.type)}`)}&body=${encodeURIComponent(text)}`;
+        say('Your email app should open with the request written out. Press send there to deliver it.', true);
+        return;
+      }
+      const waUrl = `https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+      const w = window.open(waUrl, '_blank'); // no 'noopener' here: with it the browser always returns null, so a blocked window could not be told apart
+      if (w) {
+        try { w.opener = null; } catch (err) {}
+        say('WhatsApp opened with your request written out. Press send there to deliver it.', true);
       } else {
-        status.textContent = t('Sending is not set up yet. Please reach us through another channel.');
-        console.warn('Orafdev: add a WhatsApp number, email or formEndpoint in assets/js/config.js to enable the contact form.');
+        status.classList.remove('is-ok');
+        status.textContent = t('Your browser blocked the WhatsApp window.') + ' ';
+        const a = document.createElement('a');
+        a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('Open WhatsApp');
+        status.append(a);
       }
     });
   }
@@ -869,7 +888,19 @@
 
   /* ---------- WhatsApp float ---------- */
   const wa = $('.wa-float');
-  if (wa) setTimeout(() => wa.classList.add('is-visible'), reduced ? 0 : 1600);
+  if (wa) {
+    setTimeout(() => wa.classList.add('is-visible'), reduced ? 0 : 1600);
+    // It steps aside where it would sit on top of something: the form (which has its own WhatsApp button) and the next-project link
+    const busyAreas = $$('#contact, .case-next');
+    if (busyAreas.length && 'IntersectionObserver' in window) {
+      const seen = new Set();
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+        wa.classList.toggle('is-away', seen.size > 0);
+      }, { rootMargin: '0px 0px -40px 0px' });
+      busyAreas.forEach(el => io.observe(el));
+    }
+  }
 
   /* ---------- Phone contact bar: after the hero, hidden while the form is on screen ---------- */
   const mcta = $('[data-mcta]');

@@ -5,9 +5,13 @@
   d.classList.add('js'); // content waits for its entrance only when scripts run (styles.css .js rules)
   try { theme = localStorage.getItem('orafdev-theme'); lang = localStorage.getItem('orafdev-lang'); } catch (e) {}
   d.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
-  if (lang === 'ar') {
+  // Arabic lives on its own pages under /ar/. A visitor who chose Arabic and opens an English address goes straight to
+  // the same page in Arabic. Only English pages do this, and only when they name an Arabic twin, so it can never loop.
+  var twin = d.lang === 'en' && lang === 'ar' && document.querySelector('link[rel="alternate"][hreflang="ar"]');
+  if (twin) { location.replace(new URL(twin.href).pathname + location.search + location.hash); return; }
+  if (d.hasAttribute('data-both') && (lang === 'ar' || (!lang && /^\/ar\//.test(location.pathname)))) { // the 404 page carries both languages in one file
     d.lang = 'ar'; d.dir = 'rtl';
     d.classList.add('i18n-pending');
-    setTimeout(function () { d.classList.remove('i18n-pending'); }, 3000); // safety net only: the page shows as soon as the Arabic text is in place
+    setTimeout(function () { d.classList.remove('i18n-pending'); }, 3000);
   }
 })();
