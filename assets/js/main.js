@@ -853,6 +853,12 @@
       if (by === 'email') {
         location.href = `mailto:${c.email}?subject=${encodeURIComponent(`${t('New project request')}: ${t(d.type)}`)}&body=${encodeURIComponent(text)}`;
         say('Your email app should open with the request written out. Press send there to deliver it.', true);
+        if (navigator.clipboard) { // no email app on this device: the text is not lost
+          const copy = document.createElement('button');
+          copy.type = 'button'; copy.className = 'btn btn-ghost btn-sm'; copy.textContent = t('Copy the request');
+          copy.addEventListener('click', () => navigator.clipboard.writeText(text).then(() => { copy.textContent = t('Copied'); }, () => {}));
+          status.append(' ', copy);
+        }
         return;
       }
       const waUrl = `https://wa.me/${c.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
@@ -864,7 +870,7 @@
         status.classList.remove('is-ok');
         status.textContent = t('Your browser blocked the WhatsApp window.') + ' ';
         const a = document.createElement('a');
-        a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('Open WhatsApp');
+        a.className = 'btn btn-ghost btn-sm'; a.href = waUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('Open WhatsApp');
         status.append(a);
       }
     });
@@ -905,7 +911,7 @@
   /* ---------- Phone contact bar: after the hero, hidden while the form is on screen ---------- */
   const mcta = $('[data-mcta]');
   if (mcta) {
-    const heroEl = $('.hero');
+    const heroEl = $('.hero') || $('.case-hero');
     const contactEl = $('#contact');
     let contactOnScreen = false;
     if (contactEl && 'IntersectionObserver' in window) {

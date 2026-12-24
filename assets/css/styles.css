@@ -228,7 +228,7 @@ p { text-wrap: pretty; }
 .nav { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--nav-h); border-bottom: 1px solid transparent; transition: height .4s var(--ease), background-color .4s, border-color .4s; }
 .nav.is-scrolled {
   height: 66px;
-  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%);
   border-bottom-color: var(--line);
 }
@@ -808,10 +808,10 @@ svg.ig .ig-dot { fill: var(--accent-text); stroke: none; }
 .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--line-3); }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--ion); outline-offset: 2px; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ion); box-shadow: 0 0 0 4px rgba(var(--ion-rgb), .15); }
-.field-error { display: none; font-size: .8125rem; color: var(--accent-text); }
-.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--iris); box-shadow: 0 0 0 3px rgba(var(--iris-rgb), .16); }
+.field-error { display: none; font-size: .875rem; font-weight: 500; color: var(--err); }
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--err) 16%, transparent); }
 .field.has-error .field-error { display: block; }
-.field.has-error label::after { content: " (required)"; color: var(--muted); font-weight: 400; }
+.field.has-error > :is(label, legend)::after { content: " (required)"; color: var(--err); font-weight: 400; }
 .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px; margin-top: 6px; }
 .form-status { color: var(--muted); font-size: .9375rem; flex: 1 1 220px; }
 .form-status.is-ok { color: var(--accent-text); }
@@ -1023,7 +1023,7 @@ svg.ig .ig-dot { fill: var(--accent-text); stroke: none; }
 :root[lang="ar"] :is(.hero-title, .h-xxl, .h-xl, .panel-title, .footer-statement) { line-height: 1.25; font-weight: 700; }
 :root[lang="ar"] .hero-title .line { padding-bottom: .14em; }
 :root[lang="ar"] .stat dd { font-family: "Funnel Display", sans-serif; }
-:root[lang="ar"] .field.has-error label::after { content: " (مطلوب)"; }
+:root[lang="ar"] .field.has-error > :is(label, legend)::after { content: " (مطلوب)"; }
 :root[dir="rtl"] .mobile-menu { clip-path: circle(0% at 40px 40px); }
 :root[dir="rtl"] .mobile-menu.is-open { clip-path: circle(150% at 40px 40px); }
 :root[dir="rtl"] .field select { background-position: 15px 22px, 20px 22px; }
@@ -1463,7 +1463,7 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
    Re-blurring the page under both fixed bars on every scroll frame cost about 5 fps on a weak phone
    (46.5 -> 51.5 fps in the deck); the bars look almost the same. Wider screens keep the glass. */
 @media (max-width: 760px) {
-  .nav.is-scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--bg) 93%, transparent); }
+  .nav.is-scrolled { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--bg) 99%, transparent); }
   .m-cta { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--bg) 95%, transparent); }
 }
 
@@ -1629,7 +1629,7 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
 .chip input:hover + span { border-color: var(--line-3); }
 .chip input:checked + span { border-color: var(--ion); background: rgba(var(--ion-rgb), .14); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--ion); }
 .chip input:focus-visible + span { outline: 2px solid var(--ion); outline-offset: 2px; }
-.field.has-error .chip span { border-color: var(--iris); }
+.field.has-error .chip span { border-color: var(--err); }
 .form-status:empty { display: none; }
 
 /* The WhatsApp button steps aside over the form and the next-project link */
@@ -1668,3 +1668,14 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
 }
 @media (max-width: 600px) { .panel-tech { display: none; } }
 .socials a, .channels a { white-space: nowrap; }
+
+/* After the review: errors read as errors, a focus ring that shows on the light page, fingers hit the small links */
+:root { --err: #FF93A3; }
+:root[data-theme="light"] { --err: #C2263E; }
+:root[data-theme="light"] :focus-visible { outline-color: #1F4FE6; }
+.form-status .btn { display: inline-flex; margin-inline-start: 6px; vertical-align: middle; }
+@media (max-width: 1024px) {
+  .footer ul { gap: 0; }
+  .footer ul a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-bottom a, .form-note a { display: inline-block; padding-block: 12px; }
+}

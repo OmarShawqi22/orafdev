@@ -166,7 +166,7 @@ void main(){
     gl.uniform2f(U.uRes, cv.width, cv.height);
     // the text column is up to 1280px wide: the silk keeps its strength in the margins and quietens as it passes under text
     const text = Math.min(0.5, 640 / w);
-    gl.uniform2f(U.uCalm, Math.max(0.14, text * 0.78), Math.max(0.4, Math.min(0.5, text + 0.056)));
+    gl.uniform2f(U.uCalm, Math.max(0.14, text * 0.84), Math.max(0.4, Math.min(0.5, text + 0.056)));
     gl.uniform1f(U.uScroll, window.scrollY);
     gl.uniform1f(U.uPage, pageH);
     gl.uniform1f(U.uTime, reduced ? 0 : (now - t0) / 1000);

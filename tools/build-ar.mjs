@@ -86,6 +86,15 @@ const jsonld = (raw, f) => raw.replace(/(<script type="application\/ld\+json">)(
   return x + "\n" + JSON.stringify(walk(JSON.parse(body)), null, 1) + "\n  " + y;
 });
 
+/* Arabic visitors meet an Arabic project first: Alttor.CEGS opens the deck, shown in Arabic */
+function arabicFirst(html) {
+  const cards = html.match(/<article class="panel"[\s\S]*?<\/article>/g);
+  const order = [...cards.filter((c) => c.includes('data-project="attoor"')), ...cards.filter((c) => !c.includes('data-project="attoor"'))];
+  let i = 0;
+  return html.replace(/<article class="panel"[\s\S]*?<\/article>/g, () => { const c = order[i++]; return c.replace(/(<span class="panel-num"[^>]*>)\d+/, (_, x) => x + String(i).padStart(2, "0")); })
+    .replace(/attoor-light\.webp" alt="[^"]*"/, `attoor-light-ar.webp" alt="${AR["Alttor.CEGS website in Arabic, light mode"]}"`);
+}
+
 for (const f of pages) {
   const s = read(f);
   // comments, scripts, styles and drawings pass through whole; the rest is a run of tags and texts
@@ -108,6 +117,8 @@ for (const f of pages) {
     return tr(p, f);
   }).join("");
   out = out.replace(/(\n\s*)(<script src="\/assets\/js\/config\.js[^>]*><\/script>)/, `$1<script src="/assets/js/ar.js?v=@AR@" defer></script>$1$2`);
+  out = out.replace(/\s*<span class="line"><span><\/span><\/span>/g, ""); // a title that needs fewer lines in Arabic
+  if (f === "index.html") out = arabicFirst(out);
   out = out.replace("<!doctype html>\n", "<!doctype html>\n<!-- Written by tools/build-ar.mjs from the English page. Do not edit by hand. -->\n");
   pages[f] = out;
 }
@@ -140,7 +151,7 @@ const entry = (f, isAr) => {
   const u = urlOf(f, isAr);
   return `  <url>\n    <loc>${u}</loc>\n    <lastmod>${lastmod(u, (isAr ? "ar/" : "") + f)}</lastmod>\n    <xhtml:link rel="alternate" hreflang="en" href="${urlOf(f)}"/>\n    <xhtml:link rel="alternate" hreflang="ar" href="${urlOf(f, true)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf(f)}"/>\n  </url>`;
 };
-const listed = pages.filter((f) => !/noindex/.test(read(f)));
+const listed = pages.filter((f) => f !== "work/ats-matching.html"); // too little to show yet: the page stays, but is not promoted
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${listed.flatMap((f) => [entry(f), entry(f, true)]).join("\n")}\n</urlset>\n`);
 
 console.log(`${pages.length} Arabic pages, ${Object.keys(words).length} script texts. Changed: ${changed.join(", ") || "nothing"}`);

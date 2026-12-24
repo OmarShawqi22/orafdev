@@ -183,7 +183,8 @@ async function init() {
     im.src = imgBase + name;
     return Promise.race([im.decode().then(() => im, () => null), new Promise(r => setTimeout(r, 4000, null))]);
   };
-  const [carhub, alttor, aiu] = await Promise.all(['hero-carhub.webp', 'hero-alttor.webp', 'hero-aiu.webp'].map(picture));
+  const arabic = document.documentElement.lang === 'ar'; // Arabic visitors see a site in Arabic on the main panel
+  const [main, second, aiu] = await Promise.all((arabic ? ['hero-alttor-ar.webp', 'hero-carhub-s.webp', 'hero-aiu.webp'] : ['hero-carhub.webp', 'hero-alttor.webp', 'hero-aiu.webp']).map(picture));
   const screen = (g, im, x, y, w, h) => { // fills the box from the top, never stretched
     const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k;
     g.imageSmoothingQuality = 'high';
@@ -196,8 +197,8 @@ async function init() {
     rr(g, w * 0.3, b * 0.26, w * 0.4, b * 0.48, b * 0.2, 'rgba(140,170,255,0.16)');
     screen(g, im, 0, b, w, h - b);
   };
-  if (carhub) designs.browser = windowed(carhub, 0.3);
-  if (alttor) designs.dashboard = windowed(alttor, 0.2);
+  if (main) designs.browser = windowed(main, 0.3);
+  if (second) designs.dashboard = windowed(second, 0.2);
   if (aiu) designs.phone = (g, w, h) => screen(g, aiu, 0, 0, w, h);
 
   /* ---------- build the ecosystem ---------- */
