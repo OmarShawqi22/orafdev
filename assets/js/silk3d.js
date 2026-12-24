@@ -224,7 +224,8 @@ void main(){
       active = on;
       cv.classList.toggle('is-on', on);
       if (on) { lastT = 0; dirty = true; kick(); }
-    }).observe(after);
+    // the watched area reaches far below the screen, so a jump straight past the card counts too (same start moment)
+    }, after === gate ? {} : { rootMargin: '0px 0px 100000px 0px' }).observe(after);
   }
 
   resize();
