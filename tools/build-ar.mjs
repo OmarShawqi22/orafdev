@@ -86,13 +86,13 @@ const jsonld = (raw, f) => raw.replace(/(<script type="application\/ld\+json">)(
   return x + "\n" + JSON.stringify(walk(JSON.parse(body)), null, 1) + "\n  " + y;
 });
 
-/* Arabic visitors meet an Arabic project first: Alttor.CEGS opens the deck, shown in Arabic */
+/* Arabic visitors meet an Arabic project first: Alttor.CEGS opens the projects, pictured in Arabic */
+const inArabic = (html) => html.replaceAll("device-alttor-", "device-alttor-ar-");
 function arabicFirst(html) {
-  const cards = html.match(/<article class="panel"[\s\S]*?<\/article>/g);
-  const order = [...cards.filter((c) => c.includes('data-project="attoor"')), ...cards.filter((c) => !c.includes('data-project="attoor"'))];
-  let i = 0;
-  return html.replace(/<article class="panel"[\s\S]*?<\/article>/g, () => { const c = order[i++]; return c.replace(/(<span class="panel-num"[^>]*>)\d+/, (_, x) => x + String(i).padStart(2, "0")); })
-    .replace(/attoor-light\.webp" alt="[^"]*"/, `attoor-light-ar.webp" alt="${AR["Alttor.CEGS website in Arabic, light mode"]}"`);
+  const re = /<article class="card"[\s\S]*?<\/article>/g, cards = html.match(re), isAlttor = (c) => c.includes('data-project="attoor"');
+  const order = [...cards.filter(isAlttor), ...cards.filter((c) => !isAlttor(c))];
+  if (order.length !== cards.length || !isAlttor(order[0])) throw new Error("project cards changed: update arabicFirst");
+  return html.replace(re, () => order.shift());
 }
 
 for (const f of pages) {
@@ -119,6 +119,7 @@ for (const f of pages) {
   out = out.replace(/(\n\s*)(<script src="\/assets\/js\/config\.js[^>]*><\/script>)/, `$1<script src="/assets/js/ar.js?v=@AR@" defer></script>$1$2`);
   out = out.replace(/\s*<span class="line"><span><\/span><\/span>/g, ""); // a title that needs fewer lines in Arabic
   if (f === "index.html") out = arabicFirst(out);
+  out = inArabic(out);
   out = out.replace("<!doctype html>\n", "<!doctype html>\n<!-- Written by tools/build-ar.mjs from the English page. Do not edit by hand. -->\n");
   pages[f] = out;
 }

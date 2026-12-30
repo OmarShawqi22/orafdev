@@ -34,34 +34,4 @@ window.ORAFDEV = {
     "ats-matching": { live: "", source: "", tech: [] },
     "bazario": { live: "https://bazario-store-sandy.vercel.app/", source: "", tech: ["Django"] },
   },
-
-  /*
-    Real client feedback only, word for word in Arabic, with an English translation.
-    "lines" are short parts of the same quote, word for word, for the second row. score: only when the client gave one.
-    Never add feedback from our own team, invented reviews, or photos of people who are not the client.
-  */
-  testimonials: [
-    {
-      ar: { name: "محمد علي", who: "الطور للهندسة والإنشاءات", quote: "بصراحة كانت تجربة ممتازة، وسرعة التنفيذ فاقت توقعاتي، والموقع طلع بشكل احترافي ومميز. أعجبني اهتمامكم بالتفاصيل وسلاسة التواصل معكم. يعطيكم ألف عافية، ومشكورين على جهودكم وإبداعكم، تستاهلون كل خير.", lines: ["سرعة التنفيذ فاقت توقعاتي", "أعجبني اهتمامكم بالتفاصيل وسلاسة التواصل معكم"] },
-      en: { name: "Mohammed Ali", who: "Alttor.CEGS", quote: "Honestly, it was an excellent experience. Delivery was faster than I expected, and the website came out professional and distinctive. I liked your attention to detail and how smooth it was to communicate with you. Thank you for your effort and creativity. You deserve the best.", lines: ["Delivery was faster than I expected", "I liked your attention to detail and how smooth it was to communicate with you"] },
-    },
-    {
-      score: "10/10",
-      ar: { name: "عدي", who: "متجر OZO Store", quote: "أشكركم على جهودكم واهتمامكم. أعطي تجربتي مع فريق ORAFDEV تقييم 10/10، كان التعامل احترافيًا والنتيجة رائعة. البورتفوليو سيساعدني بالتأكيد في إبراز مهاراتي ومشاريعي بشكل أفضل.", lines: ["كان التعامل احترافيًا والنتيجة رائعة", "أعطي تجربتي مع فريق ORAFDEV تقييم 10/10"] },
-      en: { name: "Odai", who: "OZO Store", quote: "Thank you for your effort and care. I rate my experience with the ORAFDEV team 10/10. They were professional to deal with, and the result was wonderful. The portfolio will definitely help me show my skills and projects better.", lines: ["They were professional to deal with, and the result was wonderful", "I rate my experience with the ORAFDEV team 10/10"] },
-    },
-    {
-      ar: { name: "سلمان أحمد", who: "موقع شخصي (بورتفوليو)", quote: "والله شغلكم فخم جدًا، ما شاء الله عليكم، والنتيجة طلعت أجمل مما توقعت. يعطيكم ألف عافية، ومشكورين على إبداعكم واحترافيتكم، ومنها للأعلى يا رب.", lines: ["النتيجة طلعت أجمل مما توقعت", "والله شغلكم فخم جدًا"] },
-      en: { name: "Salman Ahmed", who: "Portfolio website", quote: "Your work is truly premium, mashallah, and the result came out even more beautiful than I expected. Thank you for your creativity and professionalism. Onward and upward, God willing.", lines: ["The result came out even more beautiful than I expected", "Your work is truly premium"] },
-    },
-    {
-      ar: { name: "راشد", who: "متجر Bazario", quote: "ما قصّرتوا أبد، شغل يبيض الوجه واحترافية في كل التفاصيل. سعيد جدًا بتعاملي معكم، ويعطيكم ألف عافية على هالإبداع. تستاهلون كل خير!", lines: ["شغل يبيض الوجه واحترافية في كل التفاصيل", "سعيد جدًا بتعاملي معكم"] },
-      en: { name: "Rashid", who: "Bazario store", quote: "You held nothing back. This is work to be proud of, professional in every detail. I'm really happy I worked with you, and thank you for this creativity. You deserve the best!", lines: ["This is work to be proud of, professional in every detail", "I'm really happy I worked with you"] },
-    },
-    {
-      score: "9.2/10",
-      ar: { name: "ياسين", who: "نظام تأجير السيارات CarHub", quote: "عجبني السرعة وإنكم تسوّون الذي في النفس مهما يكن، وأكيد الأسعار تنافسية جدًا مقابل جودة عمل ممتازة. ما فيش أي شكوى من الزبائن، وكل ما أطلب تحسين ما تقصّرون، بفضل خدمة الـ maintenance الذي تدوم قريب الشهر لأي طلب أو خلل في الموقع. فشكرًا ألف شكر أخي عمر، وأصبحتم الوجهة الأولى لي، وأرشّحكم دائمًا لكل من أعرف.", lines: ["عجبني السرعة وإنكم تسوّون الذي في النفس مهما يكن", "أصبحتم الوجهة الأولى لي"] },
-      en: { name: "Yasin", who: "CarHub car rental system", quote: "I liked the speed, and that you build exactly what I have in mind, whatever it is. The prices are very competitive for excellent quality work. Not a single complaint from customers, and whenever I ask for an improvement you deliver, thanks to the maintenance service that covers any request or issue on the site for close to a month. Thank you so much, brother Omar. You have become my first choice, and I always recommend you to everyone I know.", lines: ["I liked the speed, and that you build exactly what I have in mind", "You have become my first choice"] },
-    },
-  ],
 };

@@ -184,7 +184,7 @@ async function init() {
     return Promise.race([im.decode().then(() => im, () => null), new Promise(r => setTimeout(r, 4000, null))]);
   };
   const arabic = document.documentElement.lang === 'ar'; // Arabic visitors see a site in Arabic on the main panel
-  const [main, second, aiu] = await Promise.all((arabic ? ['hero-alttor-ar.webp', 'hero-carhub-s.webp', 'hero-aiu.webp'] : ['hero-carhub.webp', 'hero-alttor.webp', 'hero-aiu.webp']).map(picture));
+  const [main, second, aiu] = await Promise.all((arabic ? ['hero-alttor-ar.webp', 'hero-carhub-s.webp', 'hero-aiu-2.webp'] : ['hero-carhub.webp', 'hero-alttor.webp', 'hero-aiu-2.webp']).map(picture));
   const screen = (g, im, x, y, w, h) => { // fills the box from the top, never stretched
     const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k;
     g.imageSmoothingQuality = 'high';

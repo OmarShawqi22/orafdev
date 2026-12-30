@@ -2,14 +2,12 @@
 (function () {
   const AR = {
  "Hi ORAFDEV, I saw this project on your website and I want something similar:": "مرحبًا ORAFDEV، شاهدت هذا المشروع في موقعكم وأريد شيئًا مشابهًا:",
- "Switch to dark mode": "التبديل إلى الوضع الداكن",
  "Switch to light mode": "التبديل إلى الوضع الفاتح",
+ "Switch to dark mode": "التبديل إلى الوضع الداكن",
  "Switch to English": "التبديل إلى الإنجليزية",
  "Switch to Arabic": "التبديل إلى العربية",
  "Close menu": "إغلاق القائمة",
  "Open menu": "فتح القائمة",
- "Play the reviews": "تشغيل الآراء",
- "Pause the reviews": "إيقاف الآراء مؤقتاً",
  "Send project request": "أرسل طلب المشروع",
  "We use these details only to reply to your request.": "نستخدم هذه البيانات فقط للرد على طلبك.",
  "Almost there. Check the highlighted part.": "باقي خطوة. راجع الجزء المحدد.",
