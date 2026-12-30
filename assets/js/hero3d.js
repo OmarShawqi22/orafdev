@@ -308,9 +308,17 @@ async function init() {
     else if (w >= 760) layout = { x: 0.2, y: 0, s: 0.95 };
     else layout = { x: 0.15, y: 0, s: Math.min(0.92, 0.78 * camera.aspect) };
     layout.ry = 0;
-    if (document.documentElement.dir === 'rtl') { layout.x = -layout.x + (w >= 1025 && w < 1400 ? 0.45 : 0); layout.ry = w >= 1025 ? 0.64 : 0; }
+    const half = Math.tan(THREE.MathUtils.degToRad(17)) * 15 * camera.aspect; // half the visible width, in scene units
+    const rtl = document.documentElement.dir === 'rtl';
+    if (w >= 1025 && !rtl) layout.x = Math.min(layout.x, half - 3.75 * layout.s - 0.4); // the phone on the outer side stays whole, with room to sway
+    if (rtl) { layout.x = -layout.x + (w >= 1025 && w < 1400 ? 0.45 : 0); layout.ry = w >= 1025 ? 0.64 : 0; }
     eco.position.set(layout.x, layout.y, 0);
     eco.scale.setScalar(layout.s);
+    // the thin rings shrink when the screen edge is near, so they are never cut
+    const room = half * (15 + 3.5 * layout.s) / 15 - Math.abs(layout.x) - 0.5;
+    const fit = w >= 1025 ? Math.min(1, room / (4.6 * layout.s)) : 1;
+    ring.scale.setScalar(fit); ring2.scale.setScalar(fit);
+    ring.position.x = 3.5 * Math.tan(layout.ry); ring2.position.x = 3.2 * Math.tan(layout.ry); // stay centred on the scene when it is turned (Arabic)
     if (reduced) renderOnce();
   }
 

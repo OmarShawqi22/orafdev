@@ -295,8 +295,8 @@ p { text-wrap: pretty; }
 }
 /* The D's curve as an arc of light: cyan at the top, ultraviolet at the tail */
 .hero-fallback::before, .hero-fallback::after {
-  content: ""; position: absolute; top: 52%; inset-inline-end: -7vw;
-  width: min(68vw, 980px); aspect-ratio: 1; border-radius: 50%;
+  content: ""; position: absolute; top: 52%; right: max(16px, 1.4vw); /* always whole: the arc never leaves the screen. The Arabic page mirrors the layer, so this stays physical */
+  width: min(54vw, 96svh, 920px); aspect-ratio: 1; border-radius: 50%;
   translate: 0 -50%; padding: 3px;
   /* the right half of a circle, like the D: cyan at the top, violet at the tail */
   background: conic-gradient(from -12deg, transparent 0deg, var(--ion) 26deg, var(--azure) 96deg, var(--iris) 158deg, transparent 196deg);
@@ -915,7 +915,7 @@ svg.ig .ig-dot { fill: var(--accent-text); stroke: none; }
   .hero { --band: clamp(320px, 44vh, 440px); align-items: flex-start; padding-top: calc(var(--nav-h) + var(--band) - 8px); }
   .hero-canvas { top: calc(var(--nav-h) - 12px); height: var(--band); }
   /* the arc frames the 3D band above the headline instead of crossing it */
-  .hero-fallback::before, .hero-fallback::after { top: calc(var(--nav-h) + var(--band) / 2 - 12px); inset-inline-end: 2vw; width: 96vw; }
+  .hero-fallback::before, .hero-fallback::after { top: calc(var(--nav-h) + var(--band) / 2 - 12px); right: 2vw; width: 96vw; }
 
   .proof-grid { grid-template-columns: 1fr; }
   .team-grid, .process-grid, .tech-grid, .contact-grid { grid-template-columns: 1fr; }
