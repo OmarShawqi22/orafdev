@@ -92,7 +92,7 @@ function arabicFirst(html) {
   const order = [...cards.filter((c) => c.includes('data-project="attoor"')), ...cards.filter((c) => !c.includes('data-project="attoor"'))];
   let i = 0;
   return html.replace(/<article class="panel"[\s\S]*?<\/article>/g, () => { const c = order[i++]; return c.replace(/(<span class="panel-num"[^>]*>)\d+/, (_, x) => x + String(i).padStart(2, "0")); })
-    .replace(/attoor-light\.webp" alt="[^"]*"/, `attoor-light-ar.webp" alt="${AR["Alttor.CEGS website in Arabic, light mode"]}"`);
+    .replace(/<img src="[^"]*attoor-light\.webp"[^>]*>/, (t) => t.replace(/attoor-light(?=-w800|\.webp)/g, "attoor-light-ar").replace(/alt="[^"]*"/, `alt="${AR["Alttor.CEGS website in Arabic, light mode"]}"`));
 }
 
 for (const f of pages) {
