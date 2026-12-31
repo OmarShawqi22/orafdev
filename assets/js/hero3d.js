@@ -175,7 +175,7 @@ async function init() {
   };
 
   /* ---------- real client work ----------
-     The three big panels show live sites we built, drawn into the same textures as the sketches above, so a frame costs
+     The big panels show sites we built and, on the phone, our Deep Focus app (a designed screen: the app is in testing), drawn into the same textures as the sketches above, so a frame costs
      exactly what it did. A picture that is late or missing leaves its sketch in place. */
   const imgBase = `${document.body.dataset.root || ''}assets/img/`;
   const picture = name => {
@@ -184,7 +184,7 @@ async function init() {
     return Promise.race([im.decode().then(() => im, () => null), new Promise(r => setTimeout(r, 4000, null))]);
   };
   const arabic = document.documentElement.lang === 'ar'; // Arabic visitors see a site in Arabic on the main panel
-  const [main, second, aiu] = await Promise.all((arabic ? ['hero-alttor-ar.webp', 'hero-carhub-s.webp', 'hero-aiu-2.webp'] : ['hero-carhub.webp', 'hero-alttor.webp', 'hero-aiu-2.webp']).map(picture));
+  const [main, second, app] = await Promise.all((arabic ? ['hero-alttor-ar.webp', 'hero-carhub-s.webp', 'hero-deepfocus.webp'] : ['hero-carhub.webp', 'hero-alttor.webp', 'hero-deepfocus.webp']).map(picture));
   const screen = (g, im, x, y, w, h) => { // fills the box from the top, never stretched
     const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k;
     g.imageSmoothingQuality = 'high';
@@ -199,7 +199,7 @@ async function init() {
   };
   if (main) designs.browser = windowed(main, 0.3);
   if (second) designs.dashboard = windowed(second, 0.2);
-  if (aiu) designs.phone = (g, w, h) => screen(g, aiu, 0, 0, w, h);
+  if (app) designs.phone = (g, w, h) => screen(g, app, 0, 0, w, h);
 
   /* ---------- build the ecosystem ---------- */
   const eco = new THREE.Group();
