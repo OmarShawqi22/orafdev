@@ -295,9 +295,9 @@ p { text-wrap: pretty; }
 }
 /* The D's curve as an arc of light: cyan at the top, ultraviolet at the tail */
 .hero-fallback::before, .hero-fallback::after {
-  content: ""; position: absolute; top: 52%; right: max(16px, 1.4vw); /* always whole: the arc never leaves the screen. The Arabic page mirrors the layer, so this stays physical */
+  content: ""; position: absolute; top: calc(52% - min(54vw, 96svh, 920px) / 2); right: max(16px, 1.4vw); /* always whole: the arc never leaves the screen. The Arabic page mirrors the layer, so this stays physical */
   width: min(54vw, 96svh, 920px); aspect-ratio: 1; border-radius: 50%;
-  translate: 0 -50%; padding: 3px;
+  padding: 3px;
   /* the right half of a circle, like the D: cyan at the top, violet at the tail */
   background: conic-gradient(from -12deg, transparent 0deg, var(--ion) 26deg, var(--azure) 96deg, var(--iris) 158deg, transparent 196deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -915,7 +915,7 @@ svg.ig .ig-dot { fill: var(--accent-text); stroke: none; }
   .hero { --band: clamp(320px, 44vh, 440px); align-items: flex-start; padding-top: calc(var(--nav-h) + var(--band) - 8px); }
   .hero-canvas { top: calc(var(--nav-h) - 12px); height: var(--band); }
   /* the arc frames the 3D band above the headline instead of crossing it */
-  .hero-fallback::before, .hero-fallback::after { top: calc(var(--nav-h) + var(--band) / 2 - 12px); right: 2vw; width: 96vw; }
+  .hero-fallback::before, .hero-fallback::after { top: calc(var(--nav-h) + var(--band) / 2 - 12px - 48vw); right: 2vw; width: 96vw; }
 
   .proof-grid { grid-template-columns: 1fr; }
   .team-grid, .process-grid, .tech-grid, .contact-grid { grid-template-columns: 1fr; }
@@ -1680,3 +1680,48 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
   .footer ul a { display: inline-flex; align-items: center; min-height: 44px; }
   .footer-bottom a, .form-note a { display: inline-block; padding-block: 12px; }
 }
+
+/* ==========================================================================
+   1 Jan 2027: the logo as a drawing (sharp at every size, no box around it), the opening, and equal project cards.
+   The deck, its stacking, the tilt and the lights are untouched.
+   ========================================================================== */
+.logo, :root[data-theme="light"] .logo { display: inline-flex; align-items: center; gap: 13px; width: auto !important; min-height: 48px; padding: 0; background: none; border-radius: 6px; color: var(--fg); }
+.logo svg { display: block; flex: none; }
+.logo .mk { width: 72px; height: 35.4px; }
+.logo .wd { width: 118px; height: 13px; }
+.logo-lg .mk { width: 88px; height: 43.300px; } .logo-lg .wd { width: 144px; height: 15.900px; }
+
+.intro { display: none; }
+.intro-on .hero-title .line > span { transition-delay: 1.18s; }
+.intro-on .hero-title .line:nth-child(2) > span { transition-delay: 1.26s; }
+.intro-on .hero-title .line:nth-child(3) > span { transition-delay: 1.34s; }
+.intro-on.intro-on .hero .reveal-hero { transition-delay: 1.45s; }
+
+/* every phone in the AIU Shop card sits in the same dark frame */
+.phone { border: 6px solid #0B0D14; border-radius: 30px; background: #0B0D14; }
+/* every card: the same height, the same picture area */
+@media (min-width: 1025px) {
+  .panel { min-height: 0; height: min(68vh, 540px); min-height: 460px; }
+  .duo-shots, .trio-shots { max-width: min(640px, 82vh); }
+  .shot-bleed { max-width: 640px; }
+  .phones { height: min(56vh, 440px); }
+}
+@media (min-width: 601px) and (max-width: 1024px) {
+  .panel-media { height: 420px; min-height: 0; }
+  .duo-shots, .trio-shots, .shot-bleed { max-width: 540px; }
+  .phones { height: 372px; }
+}
+@media (max-width: 600px) {
+  .panel-media { height: clamp(212px, 67vw, 380px); }
+  .phones { height: 100%; }
+  .phone { border-width: 4px; border-radius: 20px; }
+  .panel-desc { min-height: 4.8em; }
+  .panel-actions { min-height: 48px; }
+}
+/* comfortable tap targets, and room for the menu button beside the logo */
+@media (max-width: 480px) { .nav .logo .wd { display: none; } }
+.menu-toggle { flex: none; }
+.nav .tool-btn, .nav .nav-cta { min-height: 44px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; }
+.talk-mail { min-height: 44px; }
+@media (min-width: 1025px) { .footer-grid li a { min-height: 32px; display: inline-flex; align-items: center; } }
