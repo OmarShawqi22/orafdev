@@ -305,8 +305,8 @@ async function init() {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     if (w >= 1025) layout = { x: (3.9 + Math.max(0, 1440 - w) * 0.002) * Math.min(1.2, camera.aspect / 1.6), y: 0.1, s: 0.8 * Math.min(1, (camera.aspect + 0.4) / 2) };
-    else if (w >= 760) layout = { x: 0.2, y: 0, s: 0.95 };
-    else layout = { x: 0.15, y: 0, s: Math.min(0.92, 0.78 * camera.aspect) };
+    else if (w >= 760) layout = { x: 0.05, y: 0, s: 1.3 }; // phones and tablets: the scene fills the arc
+    else layout = { x: 0.05, y: 0, s: Math.min(1.25, 1.12 * camera.aspect) };
     layout.ry = 0;
     const half = Math.tan(THREE.MathUtils.degToRad(17)) * 15 * camera.aspect; // half the visible width, in scene units
     const rtl = document.documentElement.dir === 'rtl';

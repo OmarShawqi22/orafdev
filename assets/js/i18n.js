@@ -492,6 +492,9 @@
     // Deep Focus
     'Mobile app, productivity': 'تطبيق جوال، إنتاجية',
     'A focus app that locks the whole phone during a session and keeps only the apps you choose. Even apps installed mid-session stay blocked.': 'تطبيق تركيز يقفل الجوال بالكامل أثناء الجلسة ولا يُبقي إلا التطبيقات التي تختارها. حتى التطبيقات التي تُثبَّت أثناء الجلسة تبقى محظورة.',
+    'Deep Focus: choosing the apps that stay open': 'Deep Focus: اختيار التطبيقات التي تبقى مفتوحة',
+    'Deep Focus: a focus session running, with the phone locked': 'Deep Focus: جلسة تركيز شغالة والجوال مقفول',
+    'Deep Focus: weekly screen time and schedules': 'Deep Focus: وقت الشاشة الأسبوعي والجداول',
     'Deep Focus app icon, a red shield on black, with its main features': 'أيقونة تطبيق Deep Focus، درع أحمر على خلفية سوداء، مع أبرز مزاياه',
     'A whitelist-first focus app that locks the whole phone during a focus session, so only the tools you choose stay open.': 'تطبيق تركيز يعتمد على القائمة البيضاء: يقفل الجوال بالكامل أثناء جلسة التركيز، ولا يبقى مفتوحًا إلا ما تختاره من أدوات.',
     'Productivity, digital wellbeing': 'الإنتاجية والصحة الرقمية',

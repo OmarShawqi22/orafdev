@@ -1725,3 +1725,25 @@ html.is-scrolling .glow-ring > i { animation-play-state: paused; }
 .back { display: inline-flex; align-items: center; min-height: 44px; }
 .talk-mail { min-height: 44px; }
 @media (min-width: 1025px) { .footer-grid li a { min-height: 32px; display: inline-flex; align-items: center; } }
+
+/* ---- Project cards: each one wears its project's own colour (--tint). Look only; size, order and motion are unchanged ---- */
+.panel { border-color: rgba(var(--tint), .34); box-shadow: 0 34px 70px -38px rgba(var(--tint), .55), var(--shadow-2);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(var(--tint), .17), transparent 62%), radial-gradient(70% 60% at 0% 100%, rgba(var(--tint), .09), transparent 70%), linear-gradient(180deg, var(--surface), var(--bg-2)); }
+.panel-media, :root[data-theme="light"] .panel-media { background: radial-gradient(75% 62% at 50% 108%, rgba(var(--tint), .62), transparent 72%), radial-gradient(60% 55% at 88% -6%, rgba(var(--tint), .30), transparent 70%), #070C22; }
+.panel-info::before { content: ""; position: absolute; inset-block: 12%; inset-inline-end: 0; width: 2px; background: linear-gradient(180deg, transparent, rgb(var(--tint)), transparent); }
+.panel-num { position: absolute; top: clamp(22px, 2.6vw, 36px); inset-inline-end: clamp(20px, 2.6vw, 36px); font-size: clamp(4.4rem, 7vw, 6.6rem); font-weight: 700; line-height: .8; letter-spacing: -.05em; color: rgba(var(--tint), .13); -webkit-text-stroke: 1.5px rgba(var(--tint), .6); pointer-events: none; }
+.panel-num::after { content: none; }
+.panel .project-cat { align-self: flex-start; margin: 0; padding: 5px 13px; border-radius: 99px; font-size: .8125rem; font-weight: 600; color: var(--fg); background: rgba(var(--tint), .15); border: 1px solid rgba(var(--tint), .42); }
+.panel-title, .panel-desc, .panel-actions { position: relative; }
+@media (min-width: 1025px) { .panel-title { font-size: clamp(2.2rem, 3.9vw, 3.5rem); } }
+@media (max-width: 1024px) {
+  .panel-info::before { inset-block: auto; inset-inline: 8%; top: -1px; width: auto; height: 2px; background: linear-gradient(90deg, transparent, rgb(var(--tint)), transparent); }
+  .panel-num { top: 24px; }
+}
+@media (max-width: 600px) {
+  .panel-media { height: clamp(230px, 72vw, 400px); }
+  .panel-title { font-size: clamp(1.9rem, 8.4vw, 2.4rem); }
+  .panel-desc { min-height: 3.3em; }
+  .panel-info { padding-top: 24px; }
+  .panel .duo-shots, .panel .trio-shots { width: 104%; max-width: none; }
+}
